@@ -112,12 +112,20 @@
 
         var close = function () {
             if (!dialog.open) return;
-            var hadFocus = dialog.contains(document.activeElement);
+            var hadFocus = !asModal && dialog.contains(document.activeElement);
             dialog.close();
-            if (!asModal && hadFocus) {
-                var next = document.querySelector('.links a.nav-ces');
-                if (next) next.focus();
-            }
+            root.classList.remove('ces-modal-open', 'ces-card-open');
+            changed();
+            if (!hadFocus) return;
+            // Hand keyboard focus to a CES link that is on screen: the header item, the
+            // section's button, or the floating link once the header has scrolled away.
+            var onScreen = function (el) {
+                if (!el || el.hidden) return false;
+                var r = el.getBoundingClientRect();
+                return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+            };
+            var next = [document.querySelector('.links a.nav-ces'), document.querySelector('.ces-band__actions a'), document.getElementById('ces-chip')].filter(onScreen)[0];
+            if (next) next.focus();
         };
 
         dialog.addEventListener('close', function () {
@@ -176,6 +184,7 @@
 
     // "Book 15 minutes on <product>": the product name goes into the note and shows in
     // the meeting details. Runs before the outside-scheduler branch; there the form is gone.
+    var state, steps, start;
     var topics = [];
     var topicButtons = document.querySelectorAll('[data-ces-topic]');
     topicButtons.forEach(function (b) { topics.push(b.getAttribute('data-ces-topic')); });
@@ -192,8 +201,14 @@
         note.value = (typed ? topic + ': ' + typed : topic).slice(0, note.maxLength > 0 ? note.maxLength : 140);
         byId('ces-topic-text').textContent = topic;
         show(row, true);
-        var liveEl = byId('ces-live');
-        if (liveEl) liveEl.textContent = topic + ' added to your note. Select a day and a time.';
+        // A request that is already on the confirmation screen stays as it was sent:
+        // picking a product there starts a new request.
+        if (state && state.request) {
+            state.request = null;
+            start();
+        }
+        var choosing = steps && !steps.time.hidden;
+        byId('ces-live').textContent = topic + ' added to your note.' + (choosing ? ' Select a day and a time.' : '');
     };
     topicButtons.forEach(function (b) {
         b.addEventListener('click', function () { setTopic(b.getAttribute('data-ces-topic')); });
@@ -278,9 +293,9 @@
         return day.slots.filter(function (s) { return s.start.getTime() > now; });
     };
 
-    var state = { day: null, slot: null, lastSlotButton: null, request: null };
+    state = { day: null, slot: null, lastSlotButton: null, request: null };
     var live = byId('ces-live');
-    var steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed') };
+    steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed') };
 
     var go = function (name, focusEl, message) {
         Object.keys(steps).forEach(function (k) { show(steps[k], k === name); });
@@ -384,7 +399,7 @@
         byId('ces-picked-local').textContent = sameClock ? '' : slotLocalLabel(slot);
     };
 
-    var start = function () {
+    start = function () {
         state.day = days.filter(function (d) { return openSlots(d).length; })[0] || null;
         state.slot = null;
         setPicked(null);
