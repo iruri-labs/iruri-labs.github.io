@@ -23,6 +23,10 @@ window.IRURI_CES = {
     // Home page. The first-visit modal is shown once per browser. From `hideFrom` on
     // (the day after the show) the modal and the floating CES link no longer appear.
     promo: {
+        // 'card'  — a card in the bottom-right corner (a sheet from the bottom on phones);
+        //           the page behind it stays usable.
+        // 'modal' — a centred window that covers the page until it is closed.
+        style: 'card',
         storageKey: 'iruri-ces-2027-modal-seen',
         hideFrom: '2027-01-10T00:00:00-08:00'
     },

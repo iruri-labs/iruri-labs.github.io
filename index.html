@@ -49,31 +49,55 @@
     </nav>
 
     <!-- Content Sections -->
+    <!-- CES 2027: shown once on the first visit, until the show ends.
+         A card in the corner by default; ces-config.js can switch it to a centred modal. -->
+    <dialog class="ces-modal" id="ces-modal" aria-labelledby="ces-modal-title">
+        <div class="ces-modal__art">
+            <img src="assets/ces/ces-card.webp" alt="" width="880" height="496">
+            <span class="ces-modal__art-date" data-ces="dates-short">Jan 6–9</span>
+            <button type="button" class="ces-modal__close" data-ces-close aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <div class="ces-modal__body">
+            <h2 class="ces-modal__title" id="ces-modal-title" tabindex="-1" autofocus>Meet Iruri Labs<br>at <span data-ces="event-name">CES 2027</span></h2>
+            <p class="ces-modal__text"><span data-ces="place"></span>, <span data-ces="city">Las Vegas</span></p>
+            <div class="ces-modal__actions">
+                <a class="ces-btn ces-btn--pill ces-btn--white" href="ces/">
+                    View the CES page
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                </a>
+            </div>
+        </div>
+    </dialog>
+
     <main>
         <section id="hero" data-scene="intro">
             <div class="content">
                 <h1 class="glitch-text" data-text="Semantic Rich Document Parsing & Processing">We are the Frontier of<br>Document Processing</h1>
                 <p>AI-powered Document understanding, Knowledge Retrieval, and Automation Pipeline from Seoul, Korea.</p>
             </div>
-        </section>
 
-        <!-- CES 2027: text comes from ces-config.js -->
-        <div id="ces" class="ces-band" role="region" aria-labelledby="ces-band-title">
-            <div class="ces-band__inner">
-                <div class="ces-band__date">
-                    <strong data-ces="dates-short">Jan 6–9</strong>
-                    <span data-ces="city">Las Vegas</span>
-                </div>
-                <div class="ces-band__text">
-                    <h2 class="ces-band__title" id="ces-band-title">Meet Iruri Labs at <span data-ces="event-name">CES 2027</span></h2>
-                    <p class="ces-band__where" data-ces="place"></p>
-                </div>
-                <div class="ces-band__actions">
-                    <a class="ces-btn ces-btn--ghost" href="ces/">View the CES page</a>
-                    <a class="ces-btn ces-btn--primary" href="ces/#book">Book a meeting</a>
+            <!-- CES 2027: sits at the foot of the hero, so the section keeps its full-screen height
+                 and the 3D scenes change where they always did. Text comes from ces-config.js -->
+            <div id="ces" class="ces-band" role="region" aria-labelledby="ces-band-title">
+                <div class="ces-band__inner">
+                    <div class="ces-band__date">
+                        <strong data-ces="dates-short">Jan 6–9</strong>
+                        <span data-ces="city">Las Vegas</span>
+                    </div>
+                    <div class="ces-band__text">
+                        <h2 class="ces-band__title" id="ces-band-title">Meet Iruri Labs at <span data-ces="event-name">CES 2027</span></h2>
+                        <p class="ces-band__where" data-ces="place"></p>
+                    </div>
+                    <div class="ces-band__actions">
+                        <a class="ces-btn ces-btn--ghost" href="ces/">View the CES page</a>
+                        <a class="ces-btn ces-btn--primary" href="ces/#book">Book a meeting</a>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
+
 
         <section id="about" data-scene="about">
             <div class="content">
@@ -278,27 +302,6 @@
 
     <!-- CES 2027: stays reachable after the header and the CES section scroll away -->
     <a class="ces-chip" id="ces-chip" href="ces/#book" hidden><span data-ces="event-name">CES 2027</span><b>Book a meeting</b></a>
-
-    <!-- CES 2027: shown once on the first visit, until the show ends -->
-    <dialog class="ces-modal" id="ces-modal" aria-labelledby="ces-modal-title">
-        <div class="ces-modal__art">
-            <span class="ces-modal__art-date" data-ces="dates-short">Jan 6–9</span>
-            <button type="button" class="ces-modal__close" data-ces-close aria-label="Close">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
-        </div>
-        <div class="ces-modal__body">
-            <h2 class="ces-modal__title" id="ces-modal-title">Meet us at <span data-ces="event-name">CES 2027</span></h2>
-            <p class="ces-modal__text">
-                We'll be in <span data-ces="city">Las Vegas</span> at <span data-ces="place"></span>.
-                Come by, or book <span data-ces="duration"></span> with our CEO.
-            </p>
-            <div class="ces-modal__actions">
-                <a class="ces-btn ces-btn--primary" href="ces/#book" autofocus>Book a meeting</a>
-                <a class="ces-btn ces-btn--ghost" href="ces/">View the CES page</a>
-            </div>
-        </div>
-    </dialog>
 
     <script src="ces-config.js"></script>
     <script src="ces.js"></script>

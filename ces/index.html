@@ -35,24 +35,25 @@
                 <a href="../#contact">Contact</a>
                 <a href="./" aria-current="page">CES 2027</a>
             </nav>
-            <a class="ces-btn ces-btn--primary" href="#book">Book a meeting</a>
+            <a class="ces-btn ces-btn--pill ces-btn--white" href="#book">Book a meeting</a>
         </div>
     </header>
 
     <main>
         <!-- Hero -->
         <section class="ces-hero" aria-labelledby="ces-hero-title">
+            <img class="ces-hero__bg" src="../assets/ces/ces-hero.webp" alt="" width="1672" height="941" fetchpriority="high">
             <div class="ces-wrap ces-hero__inner">
-                <div>
-                    <p class="ces-hero__company">Iruri Labs is an AI company specializing in learning assessment.</p>
+                <div class="ces-hero__copy">
                     <h1 id="ces-hero-title">AI for learning assessment, <em>live at <span data-ces="event-name">CES 2027</span></em></h1>
                     <p class="ces-hero__lead">
+                        <strong>Iruri Labs is an AI company specializing in learning assessment.</strong>
                         We're bringing AI grading for handwritten work, a wireless signal detector for exam halls,
                         and a document processing pipeline for large, complex files.
                     </p>
                     <div class="ces-hero__actions">
-                        <a class="ces-btn ces-btn--primary" href="#book">Book a meeting</a>
-                        <a class="ces-btn ces-btn--ghost" href="#products">See the products</a>
+                        <a class="ces-btn ces-btn--pill ces-btn--white" href="#book">Book a meeting</a>
+                        <a class="ces-btn ces-btn--pill ces-btn--line" href="#products">See the products</a>
                     </div>
                 </div>
 
@@ -80,15 +81,13 @@
         <section class="ces-products" id="products" aria-labelledby="ces-products-title">
             <div class="ces-wrap">
                 <h2 class="ces-section-title" id="ces-products-title">What we're showing</h2>
+                <p class="ces-section-lead">Three products, one booth. Pick the one you came for and book the time around it.</p>
 
-                <article class="ces-product">
+                <article class="ces-product" id="passdream">
                     <div class="ces-product__text">
                         <p class="ces-product__kind">AI grading and learning management</p>
                         <h3>Passdream AI</h3>
-                        <p class="ces-product__desc">
-                            Teachers upload a worksheet and its answer key. Students solve on paper and take a photo.
-                            Passdream AI grades it and turns the result into reports and parent notifications.
-                        </p>
+                        <p class="ces-product__desc">A student photographs a worksheet solved on paper, and Passdream AI grades it and keeps the record.</p>
                         <dl class="ces-stats">
                             <div>
                                 <dt>270</dt>
@@ -103,117 +102,129 @@
                                 <dd>grading accuracy</dd>
                             </div>
                         </dl>
-                    </div>
-                    <div class="ces-art">
-                        <ol class="ces-flow">
-                            <li>
-                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="20" y="26" width="50" height="66" rx="5" opacity=".45"/>
-                                    <rect x="34" y="16" width="50" height="66" rx="5" fill="#0c0f14"/>
-                                    <path d="M44 32h30M44 42h30M44 52h18" opacity=".7"/>
-                                    <circle cx="80" cy="82" r="17" fill="#0c0f14" stroke="#00f3ff"/>
-                                    <path d="M80 90V75M73 81l7-7 7 7" stroke="#00f3ff"/>
-                                </svg>
-                                <span>Upload the worksheet and answer key</span>
-                            </li>
-                            <li>
-                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="26" y="20" width="60" height="76" rx="5" opacity=".45"/>
-                                    <path d="M36 38c5-7 9 7 14 0s9 7 14 0 8 6 12 1M36 56c5-7 9 7 14 0s9 7 14 0M36 74c5-7 9 7 14 0s9 7 14 0 8 6 12 1" opacity=".75"/>
-                                    <path d="M14 30V16h14M98 30V16H84M14 86v14h14M98 86v14H84" stroke="#00f3ff"/>
-                                    <circle cx="56" cy="58" r="5" fill="#00f3ff" stroke="none"/>
-                                </svg>
-                                <span>Students photograph their handwritten answers</span>
-                            </li>
-                            <li>
-                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="22" y="16" width="56" height="78" rx="5"/>
-                                    <path d="M32 34l5 5 9-10M32 54l5 5 9-10" stroke="#00f3ff"/>
-                                    <path d="M54 34h14M54 54h14" opacity=".7"/>
-                                    <path d="M34 82V72M44 82V66M54 82V74M64 82V68" opacity=".7"/>
-                                    <circle cx="84" cy="34" r="16" fill="#0c0f14" stroke="#00f3ff"/>
-                                    <path d="M77 39h14c-2-2-2-4-2-7a5 5 0 0 0-10 0c0 3 0 5-2 7zM82 43h4" stroke="#00f3ff"/>
-                                </svg>
-                                <span>Grades, reports and parent notifications</span>
-                            </li>
+                        <h4 class="ces-product__sub">At the booth</h4>
+                        <ol class="ces-booth">
+                            <li>A worksheet and its answer key turning into a workbook that can be graded.</li>
+                            <li>One handwritten page going from a phone photo to a graded record.</li>
+                            <li>Missed questions coming back as a retest, with the report and the parent notification.</li>
                         </ol>
+                        <p class="ces-product__fit"><b>A good fit for</b> learning centers whose instructors mark weekly paper homework by hand. It works with the worksheets you already print.</p>
+                        <a class="ces-btn ces-btn--pill ces-btn--white ces-product__cta" href="#book" data-ces-topic="Passdream AI">
+                            <span>Book <span data-ces="minutes">15</span> minutes on Passdream AI</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                        </a>
                     </div>
+                    <figure class="ces-shot">
+                        <img src="../assets/ces/ces-passdream.webp" alt="A hand holding a phone over a handwritten worksheet on a desk." width="1200" height="900" loading="lazy">
+                        <div class="ces-shot__inset ces-shot__inset--steps">
+                            <div class="ces-steps" aria-hidden="true">
+                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="26" width="50" height="66" rx="5" opacity=".45"/><rect x="34" y="16" width="50" height="66" rx="5" fill="#0c0f14"/><path d="M44 32h30M44 42h30M44 52h18" opacity=".7"/><circle cx="80" cy="82" r="17" fill="#0c0f14" stroke="#00f3ff"/><path d="M80 90V75M73 81l7-7 7 7" stroke="#00f3ff"/></svg>
+                                <svg class="ces-steps__arrow" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="26" y="20" width="60" height="76" rx="5" opacity=".45"/><path d="M36 38c5-7 9 7 14 0s9 7 14 0 8 6 12 1M36 56c5-7 9 7 14 0s9 7 14 0M36 74c5-7 9 7 14 0s9 7 14 0 8 6 12 1" opacity=".75"/><path d="M14 30V16h14M98 30V16H84M14 86v14h14M98 86v14H84" stroke="#00f3ff"/><circle cx="56" cy="58" r="5" fill="#00f3ff" stroke="none"/></svg>
+                                <svg class="ces-steps__arrow" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                <svg viewBox="0 0 112 112" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="16" width="56" height="78" rx="5"/><path d="M32 34l5 5 9-10M32 54l5 5 9-10" stroke="#00f3ff"/><path d="M54 34h14M54 54h14" opacity=".7"/><path d="M34 82V72M44 82V66M54 82V74M64 82V68" opacity=".7"/><circle cx="84" cy="34" r="16" fill="#0c0f14" stroke="#00f3ff"/><path d="M77 39h14c-2-2-2-4-2-7a5 5 0 0 0-10 0c0 3 0 5-2 7zM82 43h4" stroke="#00f3ff"/></svg>
+                            </div>
+                        </div>
+                    </figure>
                 </article>
 
-                <article class="ces-product ces-product--flip">
+                <article class="ces-product ces-product--flip" id="pulseguard">
                     <div class="ces-product__text">
                         <p class="ces-product__kind">Wireless signal detector for exam halls</p>
                         <h3>Pulseguard</h3>
-                        <p class="ces-product__desc">
-                            Pulseguard finds wireless devices that are operating during an exam, so proctors can stop cheating where it happens.
-                        </p>
+                        <p class="ces-product__desc">A portable detector that finds wireless devices operating during an exam, so proctors can stop cheating where it happens.</p>
+                        <h4 class="ces-product__sub">At the booth</h4>
+                        <ol class="ces-booth">
+                            <li>The portable unit we are bringing to the show.</li>
+                            <li>How it picks out a device that is switched on mid-exam, such as a phone or an earpiece.</li>
+                            <li>What a proctor can do during the session, instead of finding out afterwards.</li>
+                        </ol>
+                        <p class="ces-product__fit"><b>A good fit for</b> test security teams, and anyone who sends proctors into exam rooms.</p>
+                        <a class="ces-btn ces-btn--pill ces-btn--white ces-product__cta" href="#book" data-ces-topic="Pulseguard">
+                            <span>Book <span data-ces="minutes">15</span> minutes on Pulseguard</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                        </a>
                     </div>
-                    <div class="ces-art">
-                        <svg viewBox="0 0 600 380" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="An exam hall seen from above. One desk is giving off a wireless signal and is flagged by the detector at the front.">
-                            <!-- detector at the front of the hall -->
-                            <rect x="262" y="34" width="76" height="34" rx="8" stroke="#fff" stroke-width="2"/>
-                            <path d="M322 34V18" stroke="#fff" stroke-width="2"/>
-                            <circle cx="322" cy="15" r="3" fill="#fff"/>
-                            <circle cx="282" cy="51" r="5" fill="#00f3ff"/>
-                            <path d="M296 51h26" stroke="#fff" stroke-width="2" opacity=".6"/>
-                            <path d="M300 68 L412 196" stroke="#00f3ff" stroke-width="2" stroke-dasharray="3 8"/>
-                            <!-- desks -->
-                            <g stroke="#fff" stroke-width="2" opacity=".42">
+                    <figure class="ces-shot">
+                        <img src="../assets/ces/ces-examroom.webp" alt="An exam room in session, seen from the back." width="1200" height="900" loading="lazy">
+                        <div class="ces-shot__inset">
+                            <svg viewBox="0 0 600 380" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <!-- detector at the front of the hall -->
+                                <rect x="262" y="34" width="76" height="34" rx="8" stroke="#fff" stroke-width="2"/>
+                                <path d="M322 34V18" stroke="#fff" stroke-width="2"/>
+                                <circle cx="322" cy="15" r="3" fill="#fff"/>
+                                <circle cx="282" cy="51" r="5" fill="#00f3ff"/>
+                                <path d="M296 51h26" stroke="#fff" stroke-width="2" opacity=".6"/>
+                                <path d="M300 68 L412 196" stroke="#00f3ff" stroke-width="2" stroke-dasharray="3 8"/>
+                                <!-- desks -->
+                                <g stroke="#fff" stroke-width="2" opacity=".42">
                                 <rect x="62" y="112" width="68" height="38" rx="6"/><rect x="164" y="112" width="68" height="38" rx="6"/><rect x="266" y="112" width="68" height="38" rx="6"/><rect x="368" y="112" width="68" height="38" rx="6"/><rect x="470" y="112" width="68" height="38" rx="6"/>
                                 <rect x="62" y="196" width="68" height="38" rx="6"/><rect x="164" y="196" width="68" height="38" rx="6"/><rect x="266" y="196" width="68" height="38" rx="6"/><rect x="470" y="196" width="68" height="38" rx="6"/>
                                 <rect x="62" y="280" width="68" height="38" rx="6"/><rect x="164" y="280" width="68" height="38" rx="6"/><rect x="266" y="280" width="68" height="38" rx="6"/><rect x="368" y="280" width="68" height="38" rx="6"/><rect x="470" y="280" width="68" height="38" rx="6"/>
-                            </g>
-                            <!-- the desk with an active device -->
-                            <circle cx="402" cy="215" r="74" stroke="#00f3ff" stroke-width="1.5" opacity=".28"/>
-                            <circle cx="402" cy="215" r="52" stroke="#00f3ff" stroke-width="1.5" opacity=".55"/>
-                            <rect x="368" y="196" width="68" height="38" rx="6" fill="#06262b" stroke="#00f3ff" stroke-width="2.5"/>
-                            <rect x="394" y="204" width="16" height="22" rx="3" stroke="#00f3ff" stroke-width="2"/>
-                        </svg>
-                    </div>
+                                </g>
+                                <!-- the desk with an active device -->
+                                <circle cx="402" cy="215" r="74" stroke="#00f3ff" stroke-width="1.5" opacity=".28"/>
+                                <circle cx="402" cy="215" r="52" stroke="#00f3ff" stroke-width="1.5" opacity=".55"/>
+                                <rect x="368" y="196" width="68" height="38" rx="6" fill="#06262b" stroke="#00f3ff" stroke-width="2.5"/>
+                                <rect x="394" y="204" width="16" height="22" rx="3" stroke="#00f3ff" stroke-width="2"/>
+                                </svg>
+                        </div>
+                    </figure>
                 </article>
 
-                <article class="ces-product">
+                <article class="ces-product" id="documents">
                     <div class="ces-product__text">
                         <p class="ces-product__kind">Proprietary pipeline</p>
                         <h3>AI Document Processing Pipeline</h3>
-                        <p class="ces-product__desc">
-                            Our proprietary pipeline reads large documents with complex structure and aligns what belongs together,
-                            so pages of tables, figures and text become data you can use.
-                        </p>
+                        <p class="ces-product__desc">Our proprietary pipeline reads large documents with complex structure and aligns what belongs together.</p>
+                        <h4 class="ces-product__sub">At the booth</h4>
+                        <ol class="ces-booth">
+                            <li>Difficult pages going in: dense tables, mixed scripts, seals and scanned forms.</li>
+                            <li>What comes out: the text, the tables and the reading order.</li>
+                            <li>The same technology at work in Passdream AI.</li>
+                        </ol>
+                        <p class="ces-product__fit"><b>A good fit for</b> teams whose documents are large, complex and hard for general-purpose parsers.</p>
+                        <a class="ces-btn ces-btn--pill ces-btn--white ces-product__cta" href="#book" data-ces-topic="AI Document Processing Pipeline">
+                            <span>Book <span data-ces="minutes">15</span> minutes on AI Document Processing Pipeline</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                        </a>
                     </div>
-                    <div class="ces-art">
-                        <svg viewBox="0 0 600 380" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A stack of pages with tables, columns and figures goes in. Neatly aligned rows of data come out.">
-                            <!-- stack of complex pages -->
-                            <g stroke="#fff" stroke-width="2">
+                    <figure class="ces-shot">
+                        <img src="../assets/ces/ces-documents.webp" alt="Tall stacks of paper documents and binders on a table." width="1200" height="900" loading="lazy">
+                        <div class="ces-shot__inset">
+                            <svg viewBox="0 0 600 380" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <!-- stack of complex pages -->
+                                <g stroke="#fff" stroke-width="2">
                                 <rect x="76" y="62" width="150" height="200" rx="8" opacity=".25"/>
                                 <rect x="62" y="78" width="150" height="200" rx="8" opacity=".5" fill="#0c0f14"/>
                                 <rect x="48" y="94" width="150" height="200" rx="8" fill="#0c0f14"/>
                                 <g opacity=".7">
-                                    <path d="M64 114h72M64 128h118"/>
-                                    <rect x="64" y="144" width="118" height="52" rx="3"/>
-                                    <path d="M64 161h118M64 178h118M103 144v52M142 144v52"/>
-                                    <path d="M64 212h50M64 226h50M64 240h50M64 254h36M64 268h50"/>
-                                    <rect x="128" y="212" width="54" height="42" rx="3"/>
-                                    <path d="M134 246l12-14 10 9 8-12 12 17"/>
+                                <path d="M64 114h72M64 128h118"/>
+                                <rect x="64" y="144" width="118" height="52" rx="3"/>
+                                <path d="M64 161h118M64 178h118M103 144v52M142 144v52"/>
+                                <path d="M64 212h50M64 226h50M64 240h50M64 254h36M64 268h50"/>
+                                <rect x="128" y="212" width="54" height="42" rx="3"/>
+                                <path d="M134 246l12-14 10 9 8-12 12 17"/>
                                 </g>
-                            </g>
-                            <!-- pipeline -->
-                            <path d="M222 194h132" stroke="#00f3ff" stroke-width="2" stroke-dasharray="3 8"/>
-                            <circle cx="252" cy="194" r="9" fill="#0c0f14" stroke="#00f3ff" stroke-width="2"/>
-                            <circle cx="290" cy="194" r="9" fill="#0c0f14" stroke="#00f3ff" stroke-width="2"/>
-                            <circle cx="328" cy="194" r="9" fill="#00f3ff"/>
-                            <path d="M352 184l12 10-12 10" stroke="#00f3ff" stroke-width="2"/>
-                            <!-- aligned output -->
-                            <g stroke="#fff" stroke-width="2">
+                                </g>
+                                <!-- pipeline -->
+                                <path d="M222 194h132" stroke="#00f3ff" stroke-width="2" stroke-dasharray="3 8"/>
+                                <circle cx="252" cy="194" r="9" fill="#0c0f14" stroke="#00f3ff" stroke-width="2"/>
+                                <circle cx="290" cy="194" r="9" fill="#0c0f14" stroke="#00f3ff" stroke-width="2"/>
+                                <circle cx="328" cy="194" r="9" fill="#00f3ff"/>
+                                <path d="M352 184l12 10-12 10" stroke="#00f3ff" stroke-width="2"/>
+                                <!-- aligned output -->
+                                <g stroke="#fff" stroke-width="2">
                                 <rect x="388" y="94" width="168" height="200" rx="8"/>
                                 <path d="M388 134h168M388 174h168M388 214h168M388 254h168" opacity=".35"/>
                                 <path d="M424 114h70M424 154h106M424 194h56M424 234h92M424 274h64" opacity=".8"/>
-                            </g>
-                            <g fill="#00f3ff">
+                                </g>
+                                <g fill="#00f3ff">
                                 <rect x="402" y="108" width="12" height="12" rx="3"/><rect x="402" y="148" width="12" height="12" rx="3"/><rect x="402" y="188" width="12" height="12" rx="3"/><rect x="402" y="228" width="12" height="12" rx="3"/><rect x="402" y="268" width="12" height="12" rx="3"/>
-                            </g>
-                        </svg>
-                    </div>
+                                </g>
+                                </svg>
+                        </div>
+                    </figure>
                 </article>
             </div>
         </section>
@@ -241,6 +252,10 @@
                             <li>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
                                 <span><span class="ces-sr">Place: </span><span data-ces="place"></span><small>or at your booth</small></span>
+                            </li>
+                            <li id="ces-topic" hidden>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v13H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+                                <span><span class="ces-sr">Topic: </span><span class="ces-cal__picked" id="ces-topic-text"></span><small>added to your note</small></span>
                             </li>
                             <li id="ces-picked" hidden>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>

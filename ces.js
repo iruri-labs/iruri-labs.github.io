@@ -26,6 +26,7 @@
         'host-name': booking.host.name,
         'host-role': booking.host.title + ', ' + booking.host.company,
         'duration': booking.durationMinutes + ' min',
+        'minutes': String(booking.durationMinutes),
         'zone-name': ev.city + ' time (' + ev.timeZoneLabel + ')'
     };
 
@@ -38,6 +39,15 @@
             el.textContent = values[key];
         }
     });
+
+    // /ces: the header is see-through over the hero picture and solid once the page moves.
+    (function nav() {
+        var bar = document.querySelector('.ces-nav');
+        if (!bar) return;
+        var update = function () { bar.classList.toggle('is-stuck', window.scrollY > 24); };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+    })();
 
     var promoOn = Date.now() < new Date(config.promo.hideFrom).getTime();
 
@@ -54,8 +64,9 @@
             queued = false;
             var r = actions.getBoundingClientRect();
             var buttonsInView = r.top >= 0 && r.bottom <= window.innerHeight;
-            link.hidden = window.scrollY <= 50 || buttonsInView;
+            link.hidden = window.scrollY <= 50 || buttonsInView || document.documentElement.classList.contains('ces-card-open');
         };
+        document.addEventListener('ces-promo-change', update);
         window.addEventListener('scroll', function () {
             if (queued) return;
             queued = true;
@@ -65,8 +76,8 @@
         update();
     })();
 
-    /* ---------- Home: first-visit modal ---------- */
-    (function modal() {
+    /* ---------- Home: first-visit notice (corner card, or a modal if the settings say so) ---------- */
+    (function promo() {
         var dialog = document.getElementById('ces-modal');
         if (!dialog || typeof dialog.showModal !== 'function' || !promoOn) return;
 
@@ -77,19 +88,53 @@
             return; // no storage: we could not keep it to one showing, so skip it
         }
 
+        var asModal = config.promo.style === 'modal';
+        var root = document.documentElement;
+        var changed = function () { document.dispatchEvent(new Event('ces-promo-change')); };
+
         var open = function () {
             try {
                 localStorage.setItem(key, new Date().toISOString());
             } catch (e) {
                 return;
             }
-            document.documentElement.classList.add('ces-modal-open');
-            dialog.showModal();
+            if (asModal) {
+                root.classList.add('ces-modal-open');
+                dialog.showModal();
+                return;
+            }
+            // The card does not take the page over: no backdrop, no focus move, the page scrolls.
+            dialog.classList.add('ces-modal--card');
+            dialog.setAttribute('open', '');
+            root.classList.add('ces-card-open');
+            changed();
+        };
+
+        var close = function () {
+            if (!dialog.open) return;
+            var hadFocus = dialog.contains(document.activeElement);
+            dialog.close();
+            if (!asModal && hadFocus) {
+                var next = document.querySelector('.links a.nav-ces');
+                if (next) next.focus();
+            }
         };
 
         dialog.addEventListener('close', function () {
-            document.documentElement.classList.remove('ces-modal-open');
+            root.classList.remove('ces-modal-open', 'ces-card-open');
+            changed();
         });
+        dialog.querySelector('[data-ces-close]').addEventListener('click', close);
+
+        if (!asModal) {
+            // A dialog that is not modal does not close on Escape by itself.
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && dialog.open && !e.defaultPrevented) close();
+            });
+            window.setTimeout(open, 600);
+            return;
+        }
+
         // A backdrop click closes it when the press both starts and ends outside the box,
         // so dragging a text selection out of the dialog does not close it.
         var outside = function (e) {
@@ -103,9 +148,6 @@
         dialog.addEventListener('click', function (e) {
             if (pressedOutside && e.target === dialog && outside(e)) dialog.close();
             pressedOutside = false;
-        });
-        dialog.querySelector('[data-ces-close]').addEventListener('click', function () {
-            dialog.close();
         });
         // Keep Tab inside the dialog instead of letting it reach the browser's own controls.
         dialog.addEventListener('keydown', function (e) {
@@ -131,6 +173,38 @@
 
     var byId = function (id) { return document.getElementById(id); };
     var show = function (el, on) { el.hidden = !on; };
+
+    // "Book 15 minutes on <product>": the product name goes into the note and shows in
+    // the meeting details. Runs before the outside-scheduler branch; there the form is gone.
+    var topics = [];
+    var topicButtons = document.querySelectorAll('[data-ces-topic]');
+    topicButtons.forEach(function (b) { topics.push(b.getAttribute('data-ces-topic')); });
+    var setTopic = function (topic) {
+        var note = byId('ces-note');
+        var row = byId('ces-topic');
+        if (!note || !row) return;
+        var typed = note.value.trim();
+        // Drop a product picked earlier, keep what the visitor wrote themselves.
+        topics.forEach(function (t) {
+            if (typed === t) typed = '';
+            else if (typed.indexOf(t + ': ') === 0) typed = typed.slice(t.length + 2);
+        });
+        note.value = (typed ? topic + ': ' + typed : topic).slice(0, note.maxLength > 0 ? note.maxLength : 140);
+        byId('ces-topic-text').textContent = topic;
+        show(row, true);
+        var liveEl = byId('ces-live');
+        if (liveEl) liveEl.textContent = topic + ' added to your note. Select a day and a time.';
+    };
+    topicButtons.forEach(function (b) {
+        b.addEventListener('click', function () { setTopic(b.getAttribute('data-ces-topic')); });
+    });
+    if (byId('ces-note') && byId('ces-topic')) {
+        // If the visitor deletes the product from the note, stop showing it as the topic.
+        byId('ces-note').addEventListener('input', function () {
+            var row = byId('ces-topic');
+            if (!row.hidden && this.value.indexOf(byId('ces-topic-text').textContent) === -1) show(row, false);
+        });
+    }
 
     // 1. An outside scheduling page, shown in the card.
     if (/^https:\/\//.test(booking.embedUrl || '')) {
