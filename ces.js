@@ -20,6 +20,7 @@
         'dates-short': ev.dateShort,
         'venue': ev.venue,
         'booth': 'Booth ' + ev.booth,
+        'booth-number': ev.booth,
         'place': place,
         'where': ev.dateLabel + ' · ' + place + ' · ' + ev.city,
         'host-name': booking.host.name,
@@ -45,16 +46,22 @@
         var link = document.getElementById('ces-chip');
         var band = document.getElementById('ces');
         if (!link || !band || !promoOn) return;
+        var actions = band.querySelector('.ces-band__actions');
         var queued = false;
+        // Show it once the header has hidden (main.js: past 50px) unless the section's
+        // own buttons are fully on screen.
         var update = function () {
             queued = false;
-            link.hidden = band.getBoundingClientRect().bottom > 0;
+            var r = actions.getBoundingClientRect();
+            var buttonsInView = r.top >= 0 && r.bottom <= window.innerHeight;
+            link.hidden = window.scrollY <= 50 || buttonsInView;
         };
         window.addEventListener('scroll', function () {
             if (queued) return;
             queued = true;
             window.requestAnimationFrame(update);
         }, { passive: true });
+        window.addEventListener('resize', update);
         update();
     })();
 
@@ -83,9 +90,19 @@
         dialog.addEventListener('close', function () {
             document.documentElement.classList.remove('ces-modal-open');
         });
-        // A click on the dialog element itself is a click on the backdrop.
+        // A backdrop click closes it when the press both starts and ends outside the box,
+        // so dragging a text selection out of the dialog does not close it.
+        var outside = function (e) {
+            var r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        var pressedOutside = false;
+        dialog.addEventListener('pointerdown', function (e) {
+            pressedOutside = e.target === dialog && outside(e);
+        });
         dialog.addEventListener('click', function (e) {
-            if (e.target === dialog) dialog.close();
+            if (pressedOutside && e.target === dialog && outside(e)) dialog.close();
+            pressedOutside = false;
         });
         dialog.querySelector('[data-ces-close]').addEventListener('click', function () {
             dialog.close();
@@ -317,7 +334,18 @@
 
     byId('ces-form-note').textContent = useEndpoint ? '' : 'This opens your email app with the request filled in.';
 
+    // A page left open during the show can still list a time that has passed.
+    var stillOpen = function (slot) {
+        if (slot.start.getTime() > Date.now()) return true;
+        if (start()) {
+            byId('ces-time-title').focus({ preventScroll: true });
+            live.textContent = 'That time has passed. Select another time.';
+        }
+        return false;
+    };
+
     function pickSlot(slot, button) {
+        if (!stillOpen(slot)) return;
         state.slot = slot;
         state.lastSlotButton = button;
         setPicked(slot);
@@ -396,7 +424,7 @@
         var title = byId('ces-done-title');
         if (viaMail) {
             title.textContent = 'Send the email to finish your request';
-            byId('ces-done-text').textContent = 'Your email app has opened with everything filled in. Press send, and we will email you a confirmation.';
+            byId('ces-done-text').textContent = 'Your email app should now be open with everything filled in. Press send, and we will email you a confirmation.';
         } else {
             title.textContent = 'Request sent';
             byId('ces-done-text').textContent = 'We will email you a confirmation at ' + r.email + '.';
@@ -406,13 +434,14 @@
         byId('ces-done-with').textContent = booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company;
         var again = byId('ces-mail-again');
         show(again, viaMail);
+        show(byId('ces-done-fallback'), viaMail);
         if (viaMail) again.href = mailLink(r);
         go('done', title, title.textContent + '.');
     };
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!state.slot) return;
+        if (!state.slot || !stillOpen(state.slot)) return;
         var bad = Object.keys(fields).filter(function (k) { return !checkField(fields[k]); });
         if (bad.length) {
             fields[bad[0]].input.focus();
@@ -430,8 +459,11 @@
         var button = byId('ces-submit');
         button.disabled = true;
         button.textContent = 'Sending…';
+        var abort = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 15000);
         fetch(booking.endpoint, {
             method: 'POST',
+            signal: abort ? abort.signal : undefined,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 source: 'ces-2027',
@@ -457,6 +489,7 @@
             sendError.appendChild(document.createTextNode('.'));
             show(sendError, true);
         }).then(function () {
+            window.clearTimeout(timer);
             button.disabled = false;
             button.textContent = 'Request this time';
         });
@@ -466,6 +499,21 @@
     var icsText = function (r) {
         var stamp = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
         var esc = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\r?\n/g, '\\n'); };
+        // RFC 5545: lines longer than 75 octets continue on the next line after a space.
+        var fold = function (line) {
+            var bytes = function (str) { return unescape(encodeURIComponent(str)).length; };
+            var out = [];
+            var cur = '';
+            Array.from(line).forEach(function (ch) {
+                if (bytes(cur + ch) > (out.length ? 74 : 75)) {
+                    out.push(cur);
+                    cur = '';
+                }
+                cur += ch;
+            });
+            out.push(cur);
+            return out.join('\r\n ');
+        };
         var domain = config.contactEmail.split('@')[1] || 'iruri-labs.com';
         return [
             'BEGIN:VCALENDAR',
@@ -486,7 +534,7 @@
             'END:VEVENT',
             'END:VCALENDAR',
             ''
-        ].join('\r\n');
+        ].map(fold).join('\r\n');
     };
 
     byId('ces-ics').addEventListener('click', function () {
