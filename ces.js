@@ -1,0 +1,510 @@
+/*
+ * CES 2027 — fills in the settings from ces-config.js, runs the first-visit
+ * modal and the floating link on the home page, and the meeting booking on /ces.
+ */
+(function () {
+    'use strict';
+
+    var config = window.IRURI_CES;
+    if (!config) return;
+
+    var ev = config.event;
+    var booking = config.booking;
+    var place = ev.venue + ', Booth ' + ev.booth;
+
+    /* ---------- Settings → text ---------- */
+    var values = {
+        'event-name': ev.name,
+        'city': ev.city,
+        'dates': ev.dateLabel,
+        'dates-short': ev.dateShort,
+        'venue': ev.venue,
+        'booth': 'Booth ' + ev.booth,
+        'place': place,
+        'where': ev.dateLabel + ' · ' + place + ' · ' + ev.city,
+        'host-name': booking.host.name,
+        'host-role': booking.host.title + ', ' + booking.host.company,
+        'duration': booking.durationMinutes + ' min',
+        'zone-name': ev.city + ' time (' + ev.timeZoneLabel + ')'
+    };
+
+    document.querySelectorAll('[data-ces]').forEach(function (el) {
+        var key = el.getAttribute('data-ces');
+        if (key === 'email-link') {
+            el.href = 'mailto:' + config.contactEmail;
+            el.textContent = config.contactEmail;
+        } else if (values[key] !== undefined) {
+            el.textContent = values[key];
+        }
+    });
+
+    var promoOn = Date.now() < new Date(config.promo.hideFrom).getTime();
+
+    /* ---------- Home: link that stays once the header and the CES section scroll away ---------- */
+    (function chip() {
+        var link = document.getElementById('ces-chip');
+        var band = document.getElementById('ces');
+        if (!link || !band || !promoOn) return;
+        var queued = false;
+        var update = function () {
+            queued = false;
+            link.hidden = band.getBoundingClientRect().bottom > 0;
+        };
+        window.addEventListener('scroll', function () {
+            if (queued) return;
+            queued = true;
+            window.requestAnimationFrame(update);
+        }, { passive: true });
+        update();
+    })();
+
+    /* ---------- Home: first-visit modal ---------- */
+    (function modal() {
+        var dialog = document.getElementById('ces-modal');
+        if (!dialog || typeof dialog.showModal !== 'function' || !promoOn) return;
+
+        var key = config.promo.storageKey;
+        try {
+            if (localStorage.getItem(key)) return;
+        } catch (e) {
+            return; // no storage: we could not keep it to one showing, so skip it
+        }
+
+        var open = function () {
+            try {
+                localStorage.setItem(key, new Date().toISOString());
+            } catch (e) {
+                return;
+            }
+            document.documentElement.classList.add('ces-modal-open');
+            dialog.showModal();
+        };
+
+        dialog.addEventListener('close', function () {
+            document.documentElement.classList.remove('ces-modal-open');
+        });
+        // A click on the dialog element itself is a click on the backdrop.
+        dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+        });
+        dialog.querySelector('[data-ces-close]').addEventListener('click', function () {
+            dialog.close();
+        });
+        // Keep Tab inside the dialog instead of letting it reach the browser's own controls.
+        dialog.addEventListener('keydown', function (e) {
+            if (e.key !== 'Tab') return;
+            var items = dialog.querySelectorAll('a[href], button');
+            var first = items[0];
+            var last = items[items.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
+
+        window.setTimeout(open, 600);
+    })();
+
+    /* ---------- /ces: booking ---------- */
+    var mainEl = document.getElementById('ces-cal-main');
+    if (!mainEl) return;
+
+    var byId = function (id) { return document.getElementById(id); };
+    var show = function (el, on) { el.hidden = !on; };
+
+    // 1. An outside scheduling page, shown in the card.
+    if (/^https:\/\//.test(booking.embedUrl || '')) {
+        var frame = document.createElement('iframe');
+        frame.className = 'ces-embed';
+        frame.src = booking.embedUrl;
+        frame.title = 'Book a meeting with ' + booking.host.name;
+        frame.loading = 'lazy';
+        var alt = document.createElement('p');
+        alt.className = 'ces-embed-alt';
+        alt.innerHTML = 'Not loading? <a target="_blank" rel="noopener">Open the booking page in a new tab</a>.';
+        alt.querySelector('a').href = booking.embedUrl;
+        mainEl.textContent = '';
+        mainEl.appendChild(frame);
+        mainEl.appendChild(alt);
+        return;
+    }
+
+    var useEndpoint = /^https:\/\//.test(booking.endpoint || '');
+    var stepMs = booking.durationMinutes * 60000;
+
+    var fmt = function (options, zone) {
+        var o = Object.assign({}, options);
+        if (zone) o.timeZone = zone;
+        return new Intl.DateTimeFormat('en-US', o);
+    };
+    var showTime = fmt({ hour: 'numeric', minute: '2-digit' }, ev.timeZone);
+    var showHour = fmt({ hour: 'numeric', hour12: false }, ev.timeZone);
+    var showDay = fmt({ weekday: 'short', month: 'short', day: 'numeric' }, ev.timeZone);
+    var showWeekday = fmt({ weekday: 'long' }, ev.timeZone);
+    var showMonthDay = fmt({ month: 'short', day: 'numeric' }, ev.timeZone);
+    var localTime = fmt({ hour: 'numeric', minute: '2-digit' });
+    var localDay = fmt({ weekday: 'short', month: 'short', day: 'numeric' });
+    var localWeekday = fmt({ weekday: 'short' });
+
+    var visitorZone = '';
+    try {
+        visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch (e) { /* older browsers */ }
+
+    var at = function (date, hm) { return new Date(date + 'T' + hm + ':00' + ev.utcOffset); };
+
+    // The visitor is on show time if a slot reads the same on both clocks.
+    var probe = at(booking.days[0].date, booking.days[0].open);
+    var sameClock = showDay.format(probe) + showTime.format(probe) === localDay.format(probe) + localTime.format(probe);
+
+    var hourLabel = function (d) { return showTime.format(d).replace(':00', ''); };
+
+    var days = booking.days.map(function (day) {
+        var open = at(day.date, day.open);
+        var close = at(day.date, day.close);
+        var blocked = (day.blocked || []).map(function (r) { return [at(day.date, r[0]), at(day.date, r[1])]; });
+        var slots = [];
+        for (var t = open.getTime(); t + stepMs <= close.getTime(); t += stepMs) {
+            var start = new Date(t);
+            var end = new Date(t + stepMs);
+            var isBlocked = blocked.some(function (b) { return start < b[1] && end > b[0]; });
+            if (!isBlocked) slots.push({ start: start, end: end });
+        }
+        return {
+            date: day.date,
+            weekday: showWeekday.format(open),
+            monthDay: showMonthDay.format(open),
+            hours: hourLabel(open) + ' – ' + hourLabel(close),
+            slots: slots
+        };
+    });
+
+    var openSlots = function (day) {
+        var now = Date.now();
+        return day.slots.filter(function (s) { return s.start.getTime() > now; });
+    };
+
+    var state = { day: null, slot: null, lastSlotButton: null, request: null };
+    var live = byId('ces-live');
+    var steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed') };
+
+    var go = function (name, focusEl, message) {
+        Object.keys(steps).forEach(function (k) { show(steps[k], k === name); });
+        if (message) live.textContent = message;
+        if (focusEl) focusEl.focus({ preventScroll: true });
+        // Bring the new step into view: the whole card on wide screens, the step itself
+        // when the host panel is stacked above it.
+        var stacked = window.matchMedia('(max-width: 860px)').matches;
+        var target = stacked ? mainEl : byId('ces-cal');
+        var top = target.getBoundingClientRect().top;
+        if (top < 0 || (stacked && focusEl && top > window.innerHeight * 0.5)) target.scrollIntoView({ block: 'start' });
+    };
+
+    var slotLabel = function (s) {
+        return showDay.format(s.start) + ', ' + showTime.format(s.start) + ' – ' + showTime.format(s.end) + ' ' + ev.timeZoneLabel;
+    };
+    var slotLocalLabel = function (s) {
+        return localDay.format(s.start) + ', ' + localTime.format(s.start) + ' your time';
+    };
+
+    byId('ces-your-zone').textContent = sameClock || !visitorZone ? '' : 'Your time zone: ' + visitorZone.replace(/_/g, ' ');
+
+    /* Step 1 */
+    var daysEl = byId('ces-days');
+    var slotsEl = byId('ces-slots');
+
+    var renderSlots = function () {
+        slotsEl.textContent = '';
+        var day = state.day;
+        byId('ces-time-title').textContent = 'Select a time on ' + day.weekday + ', ' + day.monthDay;
+        byId('ces-time-zone').textContent = sameClock
+            ? 'Times are ' + ev.city + ' time (' + ev.timeZoneLabel + ').'
+            : 'Times are ' + ev.city + ' time (' + ev.timeZoneLabel + '), with your local time underneath.';
+
+        var parts = [['Morning', []], ['Afternoon', []]];
+        openSlots(day).forEach(function (s) {
+            parts[Number(showHour.format(s.start)) % 24 < 12 ? 0 : 1][1].push(s);
+        });
+
+        parts.forEach(function (part) {
+            if (!part[1].length) return;
+            var title = document.createElement('p');
+            title.className = 'ces-times__part';
+            title.textContent = part[0];
+            var grid = document.createElement('div');
+            grid.className = 'ces-slots';
+            part[1].forEach(function (s) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'ces-slot';
+                var main = document.createElement('b');
+                main.textContent = showTime.format(s.start);
+                b.appendChild(main);
+                if (!sameClock) {
+                    var sub = document.createElement('span');
+                    sub.textContent = localWeekday.format(s.start) + ' ' + localTime.format(s.start);
+                    b.appendChild(sub);
+                    b.setAttribute('aria-label', showTime.format(s.start) + ' ' + ev.timeZoneLabel + ', ' + slotLocalLabel(s));
+                } else {
+                    b.setAttribute('aria-label', showTime.format(s.start) + ' ' + ev.timeZoneLabel);
+                }
+                b.addEventListener('click', function () { pickSlot(s, b); });
+                grid.appendChild(b);
+            });
+            slotsEl.appendChild(title);
+            slotsEl.appendChild(grid);
+        });
+    };
+
+    var renderDays = function () {
+        daysEl.textContent = '';
+        days.forEach(function (day) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ces-day';
+            b.disabled = openSlots(day).length === 0;
+            b.setAttribute('aria-pressed', String(day === state.day));
+            var name = document.createElement('b');
+            name.textContent = day.weekday.slice(0, 3) + ', ' + day.monthDay;
+            var hours = document.createElement('span');
+            hours.textContent = b.disabled ? 'No times left' : day.hours;
+            b.appendChild(name);
+            b.appendChild(hours);
+            b.addEventListener('click', function () {
+                state.day = day;
+                daysEl.querySelectorAll('.ces-day').forEach(function (other) {
+                    other.setAttribute('aria-pressed', String(other === b));
+                });
+                renderSlots();
+                live.textContent = 'Showing times for ' + day.weekday + ', ' + day.monthDay + '.';
+            });
+            daysEl.appendChild(b);
+        });
+    };
+
+    var pickedEl = byId('ces-picked');
+    var setPicked = function (slot) {
+        show(pickedEl, !!slot);
+        if (!slot) return;
+        byId('ces-picked-text').textContent = slotLabel(slot);
+        byId('ces-picked-local').textContent = sameClock ? '' : slotLocalLabel(slot);
+    };
+
+    var start = function () {
+        state.day = days.filter(function (d) { return openSlots(d).length; })[0] || null;
+        state.slot = null;
+        setPicked(null);
+        if (!state.day) {
+            go('closed');
+            return false;
+        }
+        renderDays();
+        renderSlots();
+        go('time');
+        return true;
+    };
+
+    /* Step 2 */
+    var form = byId('ces-form');
+    var fields = {
+        name: { input: byId('ces-name'), error: byId('ces-name-error'), ok: function (v) { return v.length > 0; } },
+        email: { input: byId('ces-email'), error: byId('ces-email-error'), ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } }
+    };
+    var sendError = byId('ces-send-error');
+
+    byId('ces-form-note').textContent = useEndpoint ? '' : 'This opens your email app with the request filled in.';
+
+    function pickSlot(slot, button) {
+        state.slot = slot;
+        state.lastSlotButton = button;
+        setPicked(slot);
+        show(sendError, false);
+        go('details', byId('ces-name'), 'Selected ' + slotLabel(slot) + '. Enter your details.');
+    }
+
+    byId('ces-back').addEventListener('click', function () {
+        state.slot = null;
+        setPicked(null);
+        renderDays();
+        renderSlots();
+        go('time', byId('ces-time-title'), 'Select a time.');
+    });
+
+    var checkField = function (f) {
+        var valid = f.ok(f.input.value.trim());
+        show(f.error, !valid);
+        if (valid) {
+            f.input.removeAttribute('aria-invalid');
+            f.input.removeAttribute('aria-describedby');
+        } else {
+            f.input.setAttribute('aria-invalid', 'true');
+            f.input.setAttribute('aria-describedby', f.error.id);
+        }
+        return valid;
+    };
+
+    Object.keys(fields).forEach(function (k) {
+        fields[k].input.addEventListener('input', function () {
+            if (fields[k].input.hasAttribute('aria-invalid')) checkField(fields[k]);
+        });
+    });
+
+    var buildRequest = function () {
+        var data = new FormData(form);
+        var text = function (name) { return String(data.get(name) || '').trim(); };
+        var ours = data.get('place') !== 'yours';
+        return {
+            name: text('name'),
+            company: text('company'),
+            email: text('email'),
+            note: text('note'),
+            place: ours ? place : 'Your booth',
+            start: state.slot.start,
+            end: state.slot.end,
+            when: slotLabel(state.slot),
+            whenLocal: sameClock ? '' : slotLocalLabel(state.slot)
+        };
+    };
+
+    var mailLink = function (r) {
+        var who = r.name + (r.company ? ' (' + r.company + ')' : '');
+        var lines = [
+            'Hello ' + booking.host.name + ',',
+            '',
+            "I'd like to meet at " + ev.name + '.',
+            '',
+            'When: ' + r.when + (r.whenLocal ? ' (' + r.whenLocal + ')' : ''),
+            'Length: ' + booking.durationMinutes + ' minutes',
+            'Where: ' + r.place,
+            'Name: ' + r.name,
+            r.company ? 'Company: ' + r.company : '',
+            'Email: ' + r.email,
+            r.note ? 'Note: ' + r.note : '',
+            '',
+            'Please confirm by replying to this email.'
+        ].filter(function (line, i, all) { return line !== '' || all[i - 1] !== ''; });
+        return 'mailto:' + config.contactEmail +
+            '?subject=' + encodeURIComponent(ev.name + ' meeting request: ' + r.when + ' / ' + who) +
+            '&body=' + encodeURIComponent(lines.join('\r\n'));
+    };
+
+    var finish = function (r, viaMail) {
+        state.request = r;
+        var title = byId('ces-done-title');
+        if (viaMail) {
+            title.textContent = 'Send the email to finish your request';
+            byId('ces-done-text').textContent = 'Your email app has opened with everything filled in. Press send, and we will email you a confirmation.';
+        } else {
+            title.textContent = 'Request sent';
+            byId('ces-done-text').textContent = 'We will email you a confirmation at ' + r.email + '.';
+        }
+        byId('ces-done-when').textContent = r.when + (r.whenLocal ? ' (' + r.whenLocal + ')' : '');
+        byId('ces-done-where').textContent = r.place;
+        byId('ces-done-with').textContent = booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company;
+        var again = byId('ces-mail-again');
+        show(again, viaMail);
+        if (viaMail) again.href = mailLink(r);
+        go('done', title, title.textContent + '.');
+    };
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!state.slot) return;
+        var bad = Object.keys(fields).filter(function (k) { return !checkField(fields[k]); });
+        if (bad.length) {
+            fields[bad[0]].input.focus();
+            return;
+        }
+        var r = buildRequest();
+        show(sendError, false);
+
+        if (!useEndpoint) {
+            finish(r, true);
+            window.location.href = mailLink(r);
+            return;
+        }
+
+        var button = byId('ces-submit');
+        button.disabled = true;
+        button.textContent = 'Sending…';
+        fetch(booking.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                source: 'ces-2027',
+                name: r.name,
+                company: r.company,
+                email: r.email,
+                note: r.note,
+                place: r.place,
+                start: r.start.toISOString(),
+                end: r.end.toISOString(),
+                when: r.when,
+                visitorTimeZone: visitorZone
+            })
+        }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            finish(r, false);
+        }).catch(function () {
+            sendError.textContent = 'We could not send your request. ';
+            var link = document.createElement('a');
+            link.href = mailLink(r);
+            link.textContent = 'Send it by email instead';
+            sendError.appendChild(link);
+            sendError.appendChild(document.createTextNode('.'));
+            show(sendError, true);
+        }).then(function () {
+            button.disabled = false;
+            button.textContent = 'Request this time';
+        });
+    });
+
+    /* Step 3 */
+    var icsText = function (r) {
+        var stamp = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+        var esc = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\r?\n/g, '\\n'); };
+        var domain = config.contactEmail.split('@')[1] || 'iruri-labs.com';
+        return [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Iruri Labs//CES 2027//EN',
+            'CALSCALE:GREGORIAN',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:ces-' + stamp(r.start) + '-' + Math.random().toString(36).slice(2, 10) + '@' + domain,
+            'DTSTAMP:' + stamp(new Date()),
+            'DTSTART:' + stamp(r.start),
+            'DTEND:' + stamp(r.end),
+            'SUMMARY:' + esc(booking.host.company + ' at ' + ev.name + ' (requested)'),
+            'LOCATION:' + esc(r.place + ', ' + ev.city),
+            'DESCRIPTION:' + esc('Meeting with ' + booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company +
+                '. Requested and waiting for a confirmation email. Contact: ' + config.contactEmail),
+            'STATUS:TENTATIVE',
+            'END:VEVENT',
+            'END:VCALENDAR',
+            ''
+        ].join('\r\n');
+    };
+
+    byId('ces-ics').addEventListener('click', function () {
+        if (!state.request) return;
+        var url = URL.createObjectURL(new Blob([icsText(state.request)], { type: 'text/calendar;charset=utf-8' }));
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'iruri-labs-ces-2027-meeting.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    byId('ces-restart').addEventListener('click', function () {
+        state.request = null;
+        if (start()) byId('ces-time-title').focus({ preventScroll: true });
+    });
+
+    start();
+})();
