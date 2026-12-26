@@ -107,8 +107,24 @@
             dialog.classList.add('ces-modal--card');
             dialog.setAttribute('open', '');
             root.classList.add('ces-card-open');
+            fit();
             changed();
         };
+
+        // Where the full card would lie over the hero's headline or text (narrower or
+        // shorter windows), use the short form that fits inside the CES section instead.
+        var fit = function () {
+            if (asModal || !dialog.open) return;
+            dialog.classList.remove('ces-modal--compact');
+            if (window.matchMedia('(max-width: 1023px)').matches) return; // sheet form
+            var c = dialog.getBoundingClientRect();
+            var covers = Array.prototype.some.call(document.querySelectorAll('#hero .content h1, #hero .content p'), function (el) {
+                var r = el.getBoundingClientRect();
+                return r.right > c.left && r.left < c.right && r.bottom > c.top - 16 && r.top < c.bottom;
+            });
+            dialog.classList.toggle('ces-modal--compact', covers);
+        };
+        window.addEventListener('resize', fit);
 
         var close = function () {
             if (!dialog.open) return;
