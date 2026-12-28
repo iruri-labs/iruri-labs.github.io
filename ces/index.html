@@ -301,6 +301,7 @@
                                 <div class="ces-field">
                                     <label for="ces-company">Company <i>(optional)</i></label>
                                     <input type="text" id="ces-company" name="company" autocomplete="organization" maxlength="80">
+                                    <p class="ces-field__error" id="ces-company-error" hidden>We could not read this company name. Please retype it by hand as plain text.</p>
                                 </div>
                                 <div class="ces-field ces-field--wide">
                                     <label for="ces-email">Email</label>
@@ -317,6 +318,7 @@
                                 <div class="ces-field ces-field--wide">
                                     <label for="ces-note">Note <i>(optional)</i></label>
                                     <input type="text" id="ces-note" name="note" maxlength="140" placeholder="Your booth number, or what you'd like to talk about">
+                                    <p class="ces-field__error" id="ces-note-error" hidden>We could not read this note. Please retype it by hand as one line of plain text.</p>
                                 </div>
                                 <!-- Not for people: left empty by visitors, filled in by form bots. -->
                                 <div class="ces-form__extra" aria-hidden="true">

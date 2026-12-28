@@ -502,9 +502,14 @@
 
     /* Step 2 */
     var form = byId('ces-form');
+    // company and note are optional and have no check here. They are listed so that a value
+    // the booking server refuses (400 with field: 'company' or 'note') is shown on that field.
+    var anything = function () { return true; };
     var fields = {
         name: { input: byId('ces-name'), error: byId('ces-name-error'), ok: function (v) { return v.length > 0; } },
-        email: { input: byId('ces-email'), error: byId('ces-email-error'), ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } }
+        company: { input: byId('ces-company'), error: byId('ces-company-error'), ok: anything },
+        email: { input: byId('ces-email'), error: byId('ces-email-error'), ok: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); } },
+        note: { input: byId('ces-note'), error: byId('ces-note-error'), ok: anything }
     };
     var sendError = byId('ces-send-error');
 
