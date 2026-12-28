@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 680">
+  <defs>
+    <filter id="s" x="-.5" y="-.5" width="2" height="2">
+      <feDropShadow
+        dx="10"
+        dy="22"
+        stdDeviation="20"
+        flood-color="#203149"
+        flood-opacity=".15"
+      />
+    </filter>
+  </defs>
+  <g transform="translate(220 93) rotate(-9 130 210) skewY(5)" filter="url(#s)">
+    <rect x="-12" y="13" width="278" height="420" rx="3" fill="#c2ccdd" />
+    <rect x="-6" y="6" width="278" height="420" rx="3" fill="#d9e2ee" />
+    <rect width="278" height="420" rx="3" fill="#f6f8fd" stroke="#99abc3" />
+    <text
+      x="24"
+      y="40"
+      fill="#233950"
+      font-family="Inter, sans-serif"
+      font-size="10"
+    >
+      IRURI LABS / DOCUMENT 001
+    </text>
+    <path d="M24 65h195M24 79h160" stroke="#436283" stroke-width="8" />
+    <g stroke="#a5b8cf" stroke-width="3">
+      <path d="M24 121h230m-230 14h200m-200 14h216m-216 14h190m-190 14h221" />
+    </g>
+    <rect
+      x="-36"
+      y="101"
+      width="265"
+      height="91"
+      rx="3"
+      fill="#d4eafc"
+      stroke="#6c9bc7"
+    />
+    <path
+      d="M-16 128h219m-219 14h186m-186 14h201m-201 14h176"
+      stroke="#739ac6"
+      stroke-width="3"
+    />
+    <rect
+      x="-30"
+      y="217"
+      width="134"
+      height="124"
+      fill="#d4e0f8"
+      stroke="#7193c8"
+    />
+    <path
+      d="M-9 316v-45m30 45v-67m30 67v-52m30 52v-79"
+      stroke="#5d8bbd"
+      stroke-width="16"
+    />
+    <rect
+      x="138"
+      y="214"
+      width="162"
+      height="117"
+      fill="#dfeaf8"
+      stroke="#799ec7"
+    />
+    <path
+      d="M153 244h131m-131 25h131m-131 25h131M196 230v84m43-84v84"
+      stroke="#97b3d2"
+    />
+    <path d="m30 380 214 0" stroke="#a8bed8" stroke-width="4" />
+  </g>
+  <g stroke="#7398c2" fill="none" stroke-dasharray="3 5">
+    <path d="M247 91v-32h-44m290 362v52h40" />
+  </g>
+</svg>

@@ -1936,3 +1936,35 @@ html.ces-modal-open {
         margin-top: 3.5rem;
     }
 }
+
+/* ---------- Home: fit with the rewritten home page (styles.css) ----------
+   There the WebGL canvas sits at z-index 5 with foreground content at 6, and the
+   opening sequence scopes its h2/p rules under .intro-sequence, which out-rank the
+   plain class selectors above. The header links are hidden on phones there too. */
+.intro-sequence .ces-band {
+    z-index: 6;
+}
+
+#hero .ces-band h2.ces-band__title {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+#hero .ces-band p.ces-band__where {
+    max-width: none;
+    color: var(--ces-mute);
+}
+
+@media (max-width: 768px) {
+    #hero .ces-band h2.ces-band__title {
+        font-size: 1.35rem;
+    }
+
+    .original-nav .links {
+        display: block;
+    }
+}

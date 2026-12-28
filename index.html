@@ -1,303 +1,592 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iruri Labs : AI frontier</title>
-    
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    
-    <!-- Styles -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="ces.css">
-    
-    <!-- Three.js Import Map -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta
+      name="description"
+      content="Iruri Labs builds document intelligence: semantic parsing, knowledge graph retrieval, and automation. From real-world paperwork to actionable data. Seoul, Korea."
+    />
+    <title>Iruri Labs — The frontier of document intelligence</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="ces.css" />
     <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-            }
-        }
+      { "imports": { "three": "./assets/vendor/three.module.js" } }
     </script>
-</head>
-<body class="has-ces-band">
-    <!-- WebGL Canvas -->
-    <canvas id="webgl"></canvas>
-
-    <!-- Navigation -->
-    <nav>
-        <div class="logo-container" onclick="window.location.href = '/'" onMouseOver="this.style.cursor='pointer'">
-            <img src="assets/images/Iruri_White.svg" alt="Iruri Labs Logo" class="logo-img">
-            <div class="logo">Iruri Labs</div>
-        </div>
-        <div class="links">
-            <a href="#about">About</a>
-            <a href="#technology">Technology</a>
-            <a href="#services">Services</a>
-            <a href="#team">Team</a>
-            <a href="#contact">Contact</a>
-            <a href="ces/" class="nav-ces">CES 2027</a>
-        </div>
+  </head>
+  <body class="has-ces-band">
+    <a class="skip-link" href="#about">Skip to content</a>
+    <canvas id="webgl" aria-hidden="true"></canvas>
+    <nav class="original-nav" aria-label="Main navigation">
+      <a class="logo-container" href="#hero" aria-label="Iruri Labs home">
+        <img
+          src="assets/images/Iruri_White.svg"
+          alt="Iruri Labs Logo"
+          class="logo-img"
+        />
+        <div class="logo">Iruri Labs</div>
+      </a>
+      <div class="links">
+        <a href="#about">About</a>
+        <a href="#technology">Technology</a>
+        <a href="#services">Services</a>
+        <a href="#team">Team</a>
+        <a href="#contact">Contact</a>
+        <a href="ces/" class="nav-ces">CES 2027</a>
+      </div>
     </nav>
 
-    <!-- Content Sections -->
     <!-- CES 2027: shown once on the first visit, until the show ends.
          A card in the corner by default; ces-config.js can switch it to a centred modal. -->
     <dialog class="ces-modal" id="ces-modal" aria-labelledby="ces-modal-title">
-        <div class="ces-modal__art">
-            <img src="assets/ces/ces-card.webp" alt="" width="880" height="496">
-            <span class="ces-modal__art-date" data-ces="dates-short">Jan 6–9</span>
-            <button type="button" class="ces-modal__close" data-ces-close aria-label="Close">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-            </button>
+      <div class="ces-modal__art">
+        <img src="assets/ces/ces-card.webp" alt="" width="880" height="496" />
+        <span class="ces-modal__art-date" data-ces="dates-short">Jan 6–9</span>
+        <button type="button" class="ces-modal__close" data-ces-close aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="ces-modal__body">
+        <h2 class="ces-modal__title" id="ces-modal-title" tabindex="-1" autofocus>Meet Iruri Labs<br />at <span data-ces="event-name">CES 2027</span></h2>
+        <p class="ces-modal__text"><span data-ces="place"></span><span class="ces-modal__city">, <span data-ces="city">Las Vegas</span></span></p>
+        <div class="ces-modal__actions">
+          <a class="ces-btn ces-btn--pill ces-btn--white" href="ces/">
+            View the CES page
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+          </a>
         </div>
-        <div class="ces-modal__body">
-            <h2 class="ces-modal__title" id="ces-modal-title" tabindex="-1" autofocus>Meet Iruri Labs<br>at <span data-ces="event-name">CES 2027</span></h2>
-            <p class="ces-modal__text"><span data-ces="place"></span><span class="ces-modal__city">, <span data-ces="city">Las Vegas</span></span></p>
-            <div class="ces-modal__actions">
-                <a class="ces-btn ces-btn--pill ces-btn--white" href="ces/">
-                    View the CES page
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
-                </a>
-            </div>
-        </div>
+      </div>
     </dialog>
 
     <main>
+      <div class="intro-sequence">
         <section id="hero" data-scene="intro">
-            <div class="content">
-                <h1 class="glitch-text" data-text="Semantic Rich Document Parsing & Processing">We are the Frontier of<br>Document Processing</h1>
-                <p>AI-powered Document understanding, Knowledge Retrieval, and Automation Pipeline from Seoul, Korea.</p>
-            </div>
+          <div class="content">
+            <h1
+              class="glitch-text"
+              data-text="Semantic Rich Document Parsing & Processing"
+            >
+              We are the Frontier of<br />Document Processing
+            </h1>
+            <p>
+              AI-powered Document understanding, Knowledge Retrieval, and
+              Automation Pipeline from Seoul, Korea.
+            </p>
+          </div>
 
-            <!-- CES 2027: sits at the foot of the hero, so the section keeps its full-screen height
-                 and the 3D scenes change where they always did. Text comes from ces-config.js -->
-            <div id="ces" class="ces-band" role="region" aria-labelledby="ces-band-title">
-                <div class="ces-band__inner">
-                    <div class="ces-band__date">
-                        <strong data-ces="dates-short">Jan 6–9</strong>
-                        <span data-ces="city">Las Vegas</span>
-                    </div>
-                    <div class="ces-band__text">
-                        <h2 class="ces-band__title" id="ces-band-title">Meet Iruri Labs at <span data-ces="event-name">CES 2027</span></h2>
-                        <p class="ces-band__where" data-ces="place"></p>
-                    </div>
-                    <div class="ces-band__actions">
-                        <a class="ces-btn ces-btn--ghost" href="ces/">View the CES page</a>
-                        <a class="ces-btn ces-btn--primary" href="ces/#book">Book a meeting</a>
-                    </div>
-                </div>
+          <!-- CES 2027: sits at the foot of the hero, so the section keeps its full-screen height
+               and the 3D scenes change where they always did. Text comes from ces-config.js -->
+          <div id="ces" class="ces-band" role="region" aria-labelledby="ces-band-title">
+            <div class="ces-band__inner">
+              <div class="ces-band__date">
+                <strong data-ces="dates-short">Jan 6–9</strong>
+                <span data-ces="city">Las Vegas</span>
+              </div>
+              <div class="ces-band__text">
+                <h2 class="ces-band__title" id="ces-band-title">Meet Iruri Labs at <span data-ces="event-name">CES 2027</span></h2>
+                <p class="ces-band__where" data-ces="place"></p>
+              </div>
+              <div class="ces-band__actions">
+                <a class="ces-btn ces-btn--ghost" href="ces/">View the CES page</a>
+                <a class="ces-btn ces-btn--primary" href="ces/#book">Book a meeting</a>
+              </div>
             </div>
+          </div>
         </section>
-
 
         <section id="about" data-scene="about">
-            <div class="content">
-                <h2>About Us</h2>
+          <div class="content">
+            <h2>About Us</h2>
+            <p>
+              Iruri Labs builds production-grade document intelligence for teams
+              that must turn real-world paperwork into reliable, structured, and
+              actionable data. We combine semantic document understanding,
+              knowledge retrieval, and workflow automation into a single
+              engine—designed to be accurate, scalable, and easy to integrate.
+            </p>
+            <div class="badge-row">
+              <span class="badge">Document Parsing</span>
+              <span class="badge">Knowledge Graph RAG</span>
+              <span class="badge">Automation Pipelines</span>
+              <span class="badge">Multilingual Handwriting</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section
+        id="technology"
+        class="technology-section section-neutral"
+        data-scene="doc-parse"
+        aria-labelledby="parse-title"
+      >
+        <div class="tech-layout">
+          <div class="tech-copy foreground">
+            <p class="eyebrow">OUR TECHNOLOGY</p>
+            <h2 id="parse-title">Semantic Document<br />Parsing</h2>
+            <p class="section-lead">
+              Understand the structure. Preserve the meaning.
+            </p>
+            <p>
+              We separate paragraphs, figures, tables, and form fields into
+              semantic regions, preserving the relationships that give each page
+              its context.
+            </p>
+            <ol class="feature-list">
+              <li>
+                <span class="micro">01</span>
+                <div>
+                  <h3>Layout-aware segmentation</h3>
+                  <p>
+                    Reading order, hierarchy, and visual intent stay intact.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">02</span>
+                <div>
+                  <h3>Graph-native representation</h3>
+                  <p>Regions become nodes. References become connections.</p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">03</span>
+                <div>
+                  <h3>Integration-ready output</h3>
+                  <p>
+                    Clean, consistent structures for your pipelines and
+                    databases.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <figure class="exhibit">
+            <div
+              class="model-stage"
+              data-model="document"
+              role="img"
+              aria-label="Three-dimensional document separating into paragraph, figure, table, and form-field layers as you scroll"
+            >
+              <img
+                class="model-fallback"
+                src="assets/illustrations/document.svg"
+                alt=""
+                width="720"
+                height="680"
+              />
+            </div>
+
+            <figcaption>
+              <span>SEMANTIC REGION EXTRACTION</span
+              ><span class="micro">SCROLL TO DECONSTRUCT ↓</span>
+            </figcaption>
+          </figure>
+        </div>
+        <figure class="tech-proof foreground">
+          <figcaption>
+            <span class="micro">IN PRACTICE</span>
+            <h3>Real pages, real handwriting</h3>
+            <p>Question regions detected on a photographed workbook, with multilingual handwriting recognized in context.</p>
+          </figcaption>
+          <img
+            src="assets/images/read.webp"
+            width="1000"
+            height="664"
+            loading="lazy"
+            alt="A photographed workbook with each question region outlined, beside a diagram of multilingual handwriting being recognized"
+          />
+        </figure>
+      </section>
+
+      <section
+        id="rag"
+        class="technology-section section-dark"
+        data-scene="rag"
+        aria-labelledby="rag-title"
+      >
+        <div class="tech-layout">
+          <div class="tech-copy foreground">
+            <p class="eyebrow">OUR TECHNOLOGY</p>
+            <h2 id="rag-title">Knowledge<br />Graph RAG</h2>
+            <p class="section-lead">
+              Precise retrieval, grounded in connected evidence.
+            </p>
+            <p>
+              Our Knowledge Graph foundation connects evidence across sections,
+              pages, and languages. Semantic chunks follow meaning, bringing
+              precision and context to every retrieval.
+            </p>
+            <div class="metrics" aria-label="Retrieval performance">
+              <div>
+                <strong>0.732</strong><span class="micro">PRECISION</span>
+              </div>
+              <div><strong>0.784</strong><span class="micro">MRR</span></div>
+              <div><strong>0.569</strong><span class="micro">F1@10</span></div>
+            </div>
+            <ol class="feature-list compact">
+              <li>
+                <span class="micro">01</span>
+                <div>
+                  <h3>Meaning-first semantic chunking</h3>
+                  <p>Long documents, coherent evidence.</p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">02</span>
+                <div>
+                  <h3>Graph-powered retrieval</h3>
+                  <p>Dispersed information, connected in context.</p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">03</span>
+                <div>
+                  <h3>Built for production</h3>
+                  <p>Deterministic pipelines and evaluation-ready outputs.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <figure class="exhibit graph-exhibit">
+            <div
+              class="model-stage"
+              data-model="graph"
+              role="img"
+              aria-label="A three-dimensional knowledge graph with connected document clusters and illuminated evidence paths"
+            >
+              <img
+                class="model-fallback"
+                src="assets/illustrations/graph.svg"
+                alt=""
+                width="720"
+                height="680"
+              />
+            </div>
+            <div class="graph-key micro">
+              <span><i class="legend-dot cyan"></i> EVIDENCE</span
+              ><span><i class="legend-dot blue"></i> QUERY</span
+              ><span><i class="legend-dot gray"></i> CONTEXT</span>
+            </div>
+            <figcaption>
+              <span>GRAPH-BASED RETRIEVAL</span
+              ><span class="micro">SEMANTIC RETRIEVAL</span>
+            </figcaption>
+          </figure>
+        </div>
+        <figure class="tech-proof foreground">
+          <figcaption>
+            <span class="micro">IN PRACTICE</span>
+            <h3>Answers you can trace</h3>
+            <p>A query resolved through retrieved entities and traversal paths, with the source page open alongside.</p>
+          </figcaption>
+          <img
+            src="assets/images/rt.webp"
+            width="1200"
+            height="538"
+            loading="lazy"
+            alt="The retrieval console answering a question with a knowledge graph of retrieved entities next to the highlighted source page"
+          />
+        </figure>
+      </section>
+
+      <section
+        id="pipeline"
+        class="technology-section section-neutral"
+        data-scene="pipeline"
+        aria-labelledby="pipeline-title"
+      >
+        <div class="tech-layout">
+          <div class="tech-copy foreground">
+            <p class="eyebrow">OUR TECHNOLOGY</p>
+            <h2 id="pipeline-title">Document Processing<br />Pipelines</h2>
+            <p class="section-lead">
+              Parsing, normalization, interpretation, and enrichment in one
+              reliable engine.
+            </p>
+            <p>
+              From raw scans and multilingual handwriting to searchable records,
+              structured tables, and downstream decisions. Every stage works
+              together.
+            </p>
+            <ol class="feature-list">
+              <li>
+                <span class="micro">01</span>
+                <div>
+                  <h3>Composable, resilient stages</h3>
+                  <p>Robust error handling, retries, and consistent formats.</p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">02</span>
+                <div>
+                  <h3>Context-aware handwriting OCR</h3>
+                  <p>Understanding that crosses languages and scripts.</p>
+                </div>
+              </li>
+              <li>
+                <span class="micro">03</span>
+                <div>
+                  <h3>End-to-end data products</h3>
+                  <p>From the first scan to the next decision.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <figure class="exhibit pipeline-exhibit">
+            <div
+              class="model-stage"
+              data-model="pipeline"
+              role="img"
+              aria-label="A precision-built processing engine passing a document through parsing, normalization, interpretation, and enrichment"
+            >
+              <img
+                class="model-fallback"
+                src="assets/illustrations/pipeline.svg"
+                alt=""
+                width="720"
+                height="680"
+              />
+            </div>
+            <div class="pipeline-stages micro">
+              <span>01 PARSE</span><span>02 NORMALIZE</span
+              ><span>03 INTERPRET</span><span>04 ENRICH</span>
+            </div>
+            <figcaption>
+              <span>DOCUMENT PROCESSING ENGINE</span
+              ><span class="micro">SCROLL TO PROCESS ↓</span>
+            </figcaption>
+          </figure>
+        </div>
+        <figure class="tech-proof foreground">
+          <figcaption>
+            <span class="micro">IN PRACTICE</span>
+            <h3>Six stages, one retry-aware engine</h3>
+            <p>Resource allocation and automatic retries keep each stage running, from the first split to the final output.</p>
+          </figcaption>
+          <img
+            src="assets/images/pipeline.webp"
+            width="1000"
+            height="558"
+            loading="lazy"
+            alt="Diagram of a six-stage processing pipeline supervised by a resource allocation and retry system"
+          />
+        </figure>
+      </section>
+
+      <section
+        id="services"
+        class="services section-neutral"
+        aria-labelledby="services-title"
+      >
+        <div class="services-heading">
+          <h2 id="services-title">Our Services</h2>
+          <div>
+            <p>
+              Our flagship product turns commercial, custom-made, or legacy exam
+              papers into a searchable database. Scan or photograph. We handle
+              recognition, structuring, grading, and reporting.
+            </p>
+          </div>
+        </div>
+        <div class="service-grid">
+          <article class="service-item">
+            <div class="service-art">
+              <img
+                src="assets/images/reck.webp"
+                width="1000"
+                height="661"
+                loading="lazy"
+                alt="Scanned workbook pages with every question and answer field detected and outlined"
+              />
+              <span class="micro">INPUT / ANY EXAM PAPER</span>
+            </div>
+            <div class="service-number micro">01 / INGEST</div>
+            <h3>Universal Exam Ingestion</h3>
+            <p>
+              Recognize questions from virtually any layout. Turn scans and
+              photos into a clean, queryable database.
+            </p>
+          </article>
+          <article class="service-item">
+            <div class="service-art">
+              <img
+                src="assets/images/grade.webp"
+                width="1000"
+                height="618"
+                loading="lazy"
+                alt="A graded exam paper with correct answers circled and wrong answers crossed out automatically"
+              />
+              <span class="micro">REVIEW / CONSISTENT SCORING</span>
+            </div>
+            <div class="service-number micro">02 / GRADE</div>
+            <h3>99% Accurate Auto-Grading</h3>
+            <p>
+              High-precision auto-grading for objective formats and
+              handwriting-enabled workflows, with consistency you can audit.
+            </p>
+          </article>
+          <article class="service-item">
+            <div class="service-art">
+              <img
+                src="assets/images/report.png"
+                width="1812"
+                height="1710"
+                loading="lazy"
+                alt="A feedback report comparing a student's correct rate per unit with the class average"
+              />
+              <span class="micro">INSIGHT / THE NEXT STEP</span>
+            </div>
+            <div class="service-number micro">03 / GUIDE</div>
+            <h3>Actionable Feedback Reports</h3>
+            <p>
+              Detailed, actionable reports help instructors personalize guidance
+              and improve learning outcomes.
+            </p>
+          </article>
+          <article class="service-item">
+            <div class="service-art">
+              <img
+                src="assets/images/classroom_gemi.webp"
+                width="1000"
+                height="679"
+                loading="lazy"
+                alt="A teacher leading a class of students working through exam material"
+              />
+              <span class="micro">ADOPTION / YOUR WORKFLOW</span>
+            </div>
+            <div class="service-number micro">04 / INTEGRATE</div>
+            <h3>Easy Adoption</h3>
+            <p>
+              Keep your existing class operations. Adopt a smarter workflow
+              without changing the way you teach.
+            </p>
+          </article>
+        </div>
+        <a class="text-link" href="mailto:admin@iruri-labs.com"
+          >Bring document intelligence to your institution
+          <span aria-hidden="true">↗</span></a
+        >
+      </section>
+
+      <section
+        id="team"
+        class="team section-neutral"
+        aria-labelledby="team-title"
+      >
+        <div class="team-heading">
+          <h2 id="team-title">Meet the Team</h2>
+          <p class="section-lead">
+            Engineers from Seoul National University.<br />Experts in AI, NLP,
+            and software engineering.<br />A team that tackles hard problems,
+            together.
+          </p>
+        </div>
+        <div class="team-layout">
+          <div class="team-photos">
+            <figure class="team-photo">
+              <img
+                src="assets/images/teams.jpeg"
+                width="640"
+                height="427"
+                loading="lazy"
+                alt="The Iruri Labs team standing together on campus"
+              />
+            </figure>
+            <figure class="team-photo collaboration-photo">
+              <img
+                src="assets/images/colab.webp"
+                width="1000"
+                height="667"
+                loading="lazy"
+                alt="Iruri Labs colleagues discussing their work around a table"
+              />
+            </figure>
+          </div>
+          <div class="seoul-panel">
+            <a
+              class="seoul-map"
+              href="https://www.openstreetmap.org/#map=12/37.546/126.978"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Explore Seoul on OpenStreetMap"
+            >
+              <img
+                src="assets/illustrations/seoul.svg"
+                width="1440"
+                height="960"
+                loading="lazy"
+                alt="Detailed map of central Seoul, showing the Han River, its bridges, and the city's streets and buildings"
+              />
+              <span class="map-open">EXPLORE SEOUL ↗</span>
+            </a>
+            <div class="map-attribution">
+              <a
+                href="https://openfreemap.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >OpenFreeMap</a
+              >
+              ·
+              <a
+                href="https://openmaptiles.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >© OpenMapTiles</a
+              >
+              ·
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                >© OpenStreetMap contributors</a
+              >
+            </div>
+            <div class="seoul-caption">
+              <div>
+                <h3>Located in Seoul</h3>
                 <p>
-                    Iruri Labs builds production-grade document intelligence for teams that must turn real-world paperwork into reliable, structured, and actionable data.
-                    We combine semantic document understanding, knowledge retrieval, and workflow automation into a single engine—designed to be accurate, scalable, and easy to integrate.
+                  At the heart of the Asian AI community,<br />pushing the
+                  boundaries of AI.
                 </p>
-                <div class="badge-row">
-                    <span class="badge">Document Parsing</span>
-                    <span class="badge">Knowledge Graph RAG</span>
-                    <span class="badge">Automation Pipelines</span>
-                    <span class="badge">Multilingual Handwriting</span>
-                </div>
+              </div>
+              <span class="micro">SEOUL, KOREA<br />37.56° N / 126.98° E</span>
             </div>
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <section id="technology" data-scene="doc-parse">
-            <div class="content">
-                <h2>Technology</h2>
-                <div class="two-col">
-                    <div>
-                        <h3 class="section-subtitle">Semantic Document Parsing</h3>
-                        <p class="section-lead">
-                            We treat a document not as a flat image, but as a structured space made of semantic regions.
-                            As you scroll, the 3D document behind this page splits into paragraphs, figures, tables, and form fields—then connects them as a graph.
-                        </p>
-                        <div class="feature-grid">
-                            <div class="feature">
-                                <div class="feature-title">Layout-aware region segmentation</div>
-                                <div class="feature-body">Robust chunking & segmentation that preserves reading order, hierarchy, and visual intent.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">Graph-native representation</div>
-                                <div class="feature-body">Regions become nodes; references and context become edges—ideal for retrieval and automation.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">Integration-ready output</div>
-                                <div class="feature-body">Export clean, consistent structures for downstream pipelines and databases.</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="media-card">
-                        <img src="assets/images/read.webp" alt="Document Parsing" class="media-img">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="rag" data-scene="rag">
-            <div class="content">
-                <div class="two-col">
-                    <div>
-                        <h3 class="section-subtitle">World #1 Knowledge Graph RAG</h3>
-                        <p class="section-lead">
-                            Our Retrieval-Augmented Generation stack is built on a Knowledge Graph foundation, with semantic chunking designed for rich documents.
-                            It is optimized for precision, ranking quality, and short time-to-confidence.
-                        </p>
-                        <div class="kpi-grid">
-                            <div class="kpi">
-                                <div class="kpi-label">Precision</div>
-                                <div class="kpi-value">0.732</div>
-                            </div>
-                            <div class="kpi">
-                                <div class="kpi-label">MRR</div>
-                                <div class="kpi-value">0.784</div>
-                            </div>
-                            <div class="kpi">
-                                <div class="kpi-label">F1@10</div>
-                                <div class="kpi-value">0.569</div>
-                            </div>
-                        </div>
-                        <div class="feature-grid">
-                            <div class="feature">
-                                <div class="feature-title">Semantic chunking for long documents</div>
-                                <div class="feature-body">Chunks align with meaning (not arbitrary token limits), improving retrieval and reducing hallucinations.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">Knowledge Graph retrieval</div>
-                                <div class="feature-body">Graph signals help connect dispersed evidence across sections, pages, and languages.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">Production stability</div>
-                                <div class="feature-body">Deterministic pipelines, monitoring hooks, and evaluation-friendly outputs.</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="media-card">
-                        <img src="/assets/images/rt.webp" alt="Knowledge Graph RAG" class="media-img">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="pipeline" data-scene="pipeline">
-            <div class="content">
-                <div class="two-col">
-                    <div>
-                        <h3 class="section-subtitle">Document Processing Pipelines & Multilingual Handwriting</h3>
-                        <p class="section-lead">
-                            Documents become valuable only when they move through a reliable engine.
-                            As you scroll, the 3D document flows through our pipeline—getting parsed, normalized, interpreted, and enriched into machine-usable meaning.
-                        </p>
-                        <div class="feature-grid">
-                            <div class="feature">
-                                <div class="feature-title">Stable pipelining for automation</div>
-                                <div class="feature-body">Composable stages with robust error handling, retries, and consistent intermediate formats.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">Context-aware multilingual handwriting OCR</div>
-                                <div class="feature-body">Reads handwriting across languages and scripts with context-sensitive decoding.</div>
-                            </div>
-                            <div class="feature">
-                                <div class="feature-title">End-to-end data products</div>
-                                <div class="feature-body">From raw scans to searchable records, structured tables, and downstream decisions.</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="media-card">
-                        <img src="/assets/images/pipeline.webp" alt="Pipeline" class="media-img">
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="services" data-scene="services">
-            <div class="content">
-                <h2>Our Services</h2>
-                <p class="section-lead">
-                    Our flagship product turns any exam paper—commercial, custom-made, or legacy—into a searchable database with minimal change to your existing teaching workflow.
-                    Scan or photograph, and we handle the rest: recognition, structuring, grading, and reporting.
-                </p>
-
-                <div class="grid">
-                    <div class="card">
-                        <img src="/assets/images/reck.webp" alt="Universal Ingestion" class="card-img">
-                        <h3>Universal Exam Ingestion</h3>
-                        <p>Recognize questions and content from virtually any layout. Convert scans and photos into a clean, queryable database.</p>
-                    </div>
-                    <div class="card">
-                        <img src="/assets/images/grade.webp" alt="Auto Grading" class="card-img">
-                        <h3>99% Accurate Auto-Grading</h3>
-                        <p>High-precision scoring for objective formats and handwriting-enabled workflows, with consistency you can audit.</p>
-                    </div>
-                    <div class="card">
-                        <img src="/assets/images/report.png" alt="Reports" class="card-img">
-                        <h3>Actionable Feedback Reports</h3>
-                        <p>Detailed, report-style feedback that helps instructors maximize learning outcomes and personalize guidance.</p>
-                    </div>
-                    <div class="card">
-                        <img src="/assets/images/classroom_gemi.webp " alt="Easy Adoption" class="card-img">
-                        <h3>Easy Adoption for Any Institution</h3>
-                        <p>Deploy without disrupting your existing class operations. Keep the same teaching style—upgrade the workflow.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="team" data-scene="team">
-            <div class="content">
-                <h2>Meet the Team</h2>
-                <div class="grid">
-                    <div class="card">
-                        <img src="assets/images/teams.jpeg" alt="Team Member" class="card-img">
-                        <h3>Our Team</h3>
-                        <p>Engineers from SNU. Experts in AI, NLP, and Software Engineering.</p>
-                    </div>
-                    <div class="map-container">
-                        <iframe 
-                            src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d50864.45696577624!2d126.933549!3d37.469916!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sko!2skr!4v1234567890"
-                            width="100%" 
-                            height="200" 
-                            style="border:0; border-radius: 12px;" 
-                            allowfullscreen="" 
-                            loading="lazy"
-                            class="map-iframe">
-                        </iframe>
-                        <h3>Located at Seoul</h3>
-                        <p>At the heart of the Asian AI community, pushing through the boundaries of AI.</p>
-                    </div>
-                    <div class="card">
-                        <img src="assets/images/colab.webp" alt="Collaboration" class="card-img">
-                        <h3>Collaboration</h3>
-                        <p>We work together to solve hard problems.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="contact" data-scene="contact">
-            <div class="content">
-                <h2>Contact</h2>
-                <p>Seoul, Korea</p>
-                <a href="mailto:admin@iruri-labs.com" class="contact-btn">admin@iruri-labs.com</a>
-                
-                <footer>
-                    <p>&copy; 2025 Iruri Labs. All rights reserved.</p>
-                </footer>
-            </div>
-        </section>
+      <section
+        id="contact"
+        class="contact space-section"
+        data-scene="contact"
+        aria-labelledby="contact-title"
+      >
+        <div class="contact-content foreground">
+          <h2 id="contact-title">Contact</h2>
+          <a class="contact-link" href="mailto:admin@iruri-labs.com"
+            >admin@iruri-labs.com <span aria-hidden="true">↗</span></a
+          >
+          <p>Seoul, Korea</p>
+        </div>
+        <footer class="foreground">
+          <a class="footer-brand" href="#hero">Iruri Labs</a
+          ><span class="micro">SEOUL, KOREA</span
+          ><span>© <span id="copyright-year">2026</span> Iruri Labs</span
+          ><a class="back-top micro" href="#hero">BACK TO TOP ↑</a>
+        </footer>
+      </section>
     </main>
 
     <!-- CES 2027: stays reachable after the header and the CES section scroll away -->
@@ -306,7 +595,6 @@
     <script src="ces-config.js"></script>
     <script src="ces.js"></script>
 
-    <!-- Main Script -->
     <script type="module" src="main.js"></script>
-</body>
+  </body>
 </html>

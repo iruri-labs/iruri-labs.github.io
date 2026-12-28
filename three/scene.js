@@ -1,39 +1,48 @@
-import * as THREE from 'three';
-
-let scene, camera, renderer;
+import * as THREE from "three";
+import { createIntroWorld } from "./intro.js";
+import { createStudioEnvironment, setupLights } from "./lights.js";
+import {
+  createUniverse,
+  createDocument,
+  createGraph,
+  createPipeline,
+} from "./objects.js";
 
 export function initScene() {
-    // Scene setup
-    scene = new THREE.Scene();
-    // Add fog for depth - dark background color
-    scene.fog = new THREE.FogExp2(0x050505, 0.0012);
-
-    // Camera setup
-    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 5;
-
-    // Renderer setup
-    const canvas = document.querySelector('#webgl');
-    renderer = new THREE.WebGLRenderer({
-        canvas: canvas,
-        antialias: true,
-        alpha: true
-    });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Limit pixel ratio for performance
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.55;
-    renderer.physicallyCorrectLights = true;
-
-    return { scene, camera, renderer };
+  const canvas = document.querySelector("#webgl");
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: "low-power",
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.autoClear = false;
+  const environment = createStudioEnvironment(renderer);
+  const makeWorld = (model, position, universe = false) => {
+    const scene = new THREE.Scene();
+    scene.add(model.group);
+    setupLights(scene, universe);
+    if (!universe) scene.environment = environment.texture;
+    const camera = new THREE.PerspectiveCamera(universe ? 75 : 36, 1, 0.1, 100);
+    camera.position.set(...position);
+    camera.lookAt(0, 0, 0);
+    return { scene, camera, model };
+  };
+  const worlds = {
+    intro: createIntroWorld(),
+    universe: makeWorld(createUniverse(), [0, 0, 5.4], true),
+    document: makeWorld(createDocument(), [0, 0, 8.8]),
+    graph: makeWorld(createGraph(), [0, 0, 8.9]),
+    pipeline: makeWorld(createPipeline(), [7.7, 5.5, 9.6]),
+  };
+  return { renderer, worlds, environment };
 }
-
-export function onWindowResize(camera, renderer) {
-    if (camera && renderer) {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    }
+export function onWindowResize(renderer) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
 }
