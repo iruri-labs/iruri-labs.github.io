@@ -273,6 +273,7 @@
 
                         <!-- Step 1: day and time -->
                         <div class="ces-step" id="ces-step-time" hidden>
+                            <p class="ces-alert ces-alert--step" id="ces-time-alert" role="alert" tabindex="-1" hidden></p>
                             <h3 class="ces-step__title" id="ces-day-title">Select a day</h3>
                             <div class="ces-days" id="ces-days" role="group" aria-labelledby="ces-day-title"></div>
 
@@ -317,11 +318,17 @@
                                     <label for="ces-note">Note <i>(optional)</i></label>
                                     <input type="text" id="ces-note" name="note" maxlength="140" placeholder="Your booth number, or what you'd like to talk about">
                                 </div>
+                                <!-- Not for people: left empty by visitors, filled in by form bots. -->
+                                <div class="ces-form__extra" aria-hidden="true">
+                                    <label for="ces-extra">Leave this field empty</label>
+                                    <input type="text" id="ces-extra" name="hp_topic" tabindex="-1" autocomplete="off">
+                                </div>
                                 <p class="ces-alert" id="ces-send-error" role="alert" hidden></p>
                                 <div class="ces-form__actions">
                                     <button type="submit" class="ces-btn ces-btn--dark" id="ces-submit">Request this time</button>
                                     <p class="ces-form__note" id="ces-form-note"></p>
                                 </div>
+                                <p class="ces-form__privacy">We use the details you enter here only to arrange and confirm this meeting.</p>
                             </form>
                         </div>
 
@@ -343,6 +350,11 @@
                             </div>
                             <p class="ces-done__again" id="ces-done-fallback" hidden>Nothing opened? Write to <a data-ces="email-link" href="#"></a> with the time above.</p>
                             <p class="ces-done__again"><button type="button" class="ces-linkbtn" id="ces-restart">Request another time</button></p>
+                        </div>
+
+                        <!-- While the booked times are being fetched from the booking server -->
+                        <div class="ces-step" id="ces-step-loading" hidden>
+                            <p class="ces-empty">Checking which times are open…</p>
                         </div>
 
                         <!-- After the show, or when no times are left -->

@@ -1477,6 +1477,21 @@ html.ces-modal-open {
     color: var(--ces-light-mute);
 }
 
+.ces-form__privacy {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: var(--ces-light-mute);
+}
+
+/* A field only form bots fill in: off screen, out of the tab order. */
+.ces-form__extra {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .ces-alert {
     grid-column: 1 / -1;
     padding: 0.9rem 1rem;
@@ -1485,6 +1500,10 @@ html.ces-modal-open {
     background: #fdf1f0;
     color: #8c1d18;
     font-size: 0.95rem;
+}
+
+.ces-alert--step {
+    margin-bottom: 1.5rem;
 }
 
 .ces-done__mark {

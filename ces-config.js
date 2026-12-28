@@ -35,7 +35,11 @@ window.IRURI_CES = {
         // Where a request goes. The first one that is set wins:
         //  1. embedUrl — a scheduling page (Calendly, Google Calendar appointment
         //     schedule, Cal.com) shown inside the booking card.
-        //  2. endpoint — the request is sent there as JSON with POST.
+        //  2. endpoint — the address of our booking server, e.g. 'https://meet.example.com'.
+        //     Times that are already booked come from <endpoint>/slots and are not
+        //     offered; a booking is sent to <endpoint>/bookings as JSON with POST.
+        //     The visitor and contactEmail each get a mail from the server. If the
+        //     server does not answer, the page falls back to 3.
         //  3. neither — the visitor's mail app opens with the request filled in,
         //     addressed to contactEmail. Nothing reserves the slot in this mode.
         embedUrl: '',

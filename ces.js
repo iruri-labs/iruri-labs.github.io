@@ -254,7 +254,9 @@
         return;
     }
 
-    var useEndpoint = /^https:\/\//.test(booking.endpoint || '');
+    // 2. Our booking server: https, or plain http on this machine for a local test.
+    var endpoint = String(booking.endpoint || '').replace(/\/+$/, '');
+    var useEndpoint = /^https:\/\//.test(endpoint) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(endpoint);
     var stepMs = booking.durationMinutes * 60000;
 
     var fmt = function (options, zone) {
@@ -304,14 +306,44 @@
         };
     });
 
+    // Start times (as ISO text) the booking server says are booked. Empty without a server.
+    var taken = {};
+    var slotKey = function (s) { return s.start.toISOString(); };
+
     var openSlots = function (day) {
         var now = Date.now();
-        return day.slots.filter(function (s) { return s.start.getTime() > now; });
+        return day.slots.filter(function (s) { return s.start.getTime() > now && !taken[slotKey(s)]; });
+    };
+
+    // Fetches the booked times. Resolves to true when the list changed; a server that
+    // does not answer leaves the list as it was.
+    var loadTaken = function () {
+        if (!useEndpoint) return Promise.resolve(false);
+        var abort = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 5000);
+        return fetch(endpoint + '/slots', { signal: abort ? abort.signal : undefined, cache: 'no-store' }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }).then(function (body) {
+            var next = {};
+            (body.taken || []).forEach(function (iso) {
+                var d = new Date(iso);
+                if (!isNaN(d)) next[d.toISOString()] = true;
+            });
+            var changed = Object.keys(next).sort().join() !== Object.keys(taken).sort().join();
+            taken = next;
+            return changed;
+        }).catch(function () {
+            return false;
+        }).then(function (changed) {
+            window.clearTimeout(timer);
+            return changed;
+        });
     };
 
     state = { day: null, slot: null, lastSlotButton: null, request: null };
     var live = byId('ces-live');
-    steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed') };
+    steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed'), loading: byId('ces-step-loading') };
 
     var go = function (name, focusEl, message) {
         Object.keys(steps).forEach(function (k) { show(steps[k], k === name); });
@@ -402,6 +434,7 @@
                 });
                 renderSlots();
                 live.textContent = 'Showing times for ' + day.weekday + ', ' + day.monthDay + '.';
+                refresh();
             });
             daysEl.appendChild(b);
         });
@@ -415,8 +448,13 @@
         byId('ces-picked-local').textContent = sameClock ? '' : slotLocalLabel(slot);
     };
 
-    start = function () {
-        state.day = days.filter(function (d) { return openSlots(d).length; })[0] || null;
+    var timeAlert = byId('ces-time-alert');
+
+    // Draws step 1 on the day that is showing, or on the first day that still has a time.
+    var showTimes = function (focusEl, message) {
+        if (!state.day || !openSlots(state.day).length) {
+            state.day = days.filter(function (d) { return openSlots(d).length; })[0] || null;
+        }
         state.slot = null;
         setPicked(null);
         if (!state.day) {
@@ -425,8 +463,41 @@
         }
         renderDays();
         renderSlots();
-        go('time');
+        go('time', focusEl, message);
         return true;
+    };
+
+    start = function () {
+        state.day = null;
+        show(timeAlert, false);
+        return showTimes();
+    };
+
+    // Asks the server again and redraws step 1 if someone booked or freed a time meanwhile.
+    var refresh = function () {
+        loadTaken().then(function (changed) {
+            if (!changed || steps.time.hidden) return;
+            var hadFocus = steps.time.contains(document.activeElement) && document.activeElement !== timeAlert;
+            showTimes(hadFocus ? byId('ces-time-title') : null);
+        });
+    };
+    if (useEndpoint) {
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && !steps.time.hidden) refresh();
+        });
+        window.setInterval(function () {
+            if (document.visibilityState === 'visible' && !steps.time.hidden) refresh();
+        }, 45000);
+    }
+
+    // The time picked was booked by someone else, or is no longer offered.
+    var slotGone = function (slot, text) {
+        taken[slotKey(slot)] = true;
+        return loadTaken().then(function () {
+            timeAlert.textContent = text;
+            show(timeAlert, true);
+            if (!showTimes(timeAlert, text)) show(timeAlert, false);
+        });
     };
 
     /* Step 2 */
@@ -438,6 +509,9 @@
     var sendError = byId('ces-send-error');
 
     byId('ces-form-note').textContent = useEndpoint ? '' : 'This opens your email app with the request filled in.';
+    var submitLabel = useEndpoint ? 'Book this time' : 'Request this time';
+    byId('ces-submit').textContent = submitLabel;
+    if (useEndpoint) byId('ces-restart').textContent = 'Book another time';
 
     // A page left open during the show can still list a time that has passed.
     var stillOpen = function (slot) {
@@ -455,15 +529,13 @@
         state.lastSlotButton = button;
         setPicked(slot);
         show(sendError, false);
+        show(timeAlert, false);
         go('details', byId('ces-name'), 'Selected ' + slotLabel(slot) + '. Enter your details.');
     }
 
     byId('ces-back').addEventListener('click', function () {
-        state.slot = null;
-        setPicked(null);
-        renderDays();
-        renderSlots();
-        go('time', byId('ces-time-title'), 'Select a time.');
+        showTimes(byId('ces-time-title'), 'Select a time.');
+        refresh();
     });
 
     var checkField = function (f) {
@@ -498,7 +570,8 @@
             start: state.slot.start,
             end: state.slot.end,
             when: slotLabel(state.slot),
-            whenLocal: sameClock ? '' : slotLocalLabel(state.slot)
+            whenLocal: sameClock ? '' : slotLocalLabel(state.slot),
+            extra: text('hp_topic')
         };
     };
 
@@ -524,15 +597,21 @@
             '&body=' + encodeURIComponent(lines.join('\r\n'));
     };
 
-    var finish = function (r, viaMail) {
+    // how: 'booked' — the server stored it and mails the confirmation;
+    //      'mail' — the mail way; 'mail-fallback' — the mail way because the server did not answer.
+    var finish = function (r, how) {
+        var viaMail = how !== 'booked';
+        r.booked = !viaMail;
         state.request = r;
         var title = byId('ces-done-title');
         if (viaMail) {
             title.textContent = 'Send the email to finish your request';
-            byId('ces-done-text').textContent = 'Your email app should now be open with everything filled in. Press send, and we will email you a confirmation.';
+            byId('ces-done-text').textContent = (how === 'mail-fallback' ? 'Our booking service did not answer, so we put your request in an email instead. ' : '') +
+                'Your email app should now be open with everything filled in. Press send, and we will email you a confirmation.';
         } else {
-            title.textContent = 'Request sent';
-            byId('ces-done-text').textContent = 'We will email you a confirmation at ' + r.email + '.';
+            taken[slotKey(r)] = true;
+            title.textContent = 'Your meeting is booked';
+            byId('ces-done-text').textContent = 'We sent a confirmation to ' + r.email + '. To change or cancel, reply to that email.';
         }
         byId('ces-done-when').textContent = r.when + (r.whenLocal ? ' (' + r.whenLocal + ')' : '');
         byId('ces-done-where').textContent = r.place;
@@ -556,7 +635,7 @@
         show(sendError, false);
 
         if (!useEndpoint) {
-            finish(r, true);
+            finish(r, 'mail');
             window.location.href = mailLink(r);
             return;
         }
@@ -564,9 +643,24 @@
         var button = byId('ces-submit');
         button.disabled = true;
         button.textContent = 'Sending…';
+        var say = function (before, linkText, href, after) {
+            sendError.textContent = before;
+            var link = document.createElement('a');
+            link.href = href;
+            link.textContent = linkText;
+            sendError.appendChild(link);
+            sendError.appendChild(document.createTextNode(after));
+            show(sendError, true);
+        };
+        var fieldError = function (f) {
+            show(f.error, true);
+            f.input.setAttribute('aria-invalid', 'true');
+            f.input.setAttribute('aria-describedby', f.error.id);
+            f.input.focus();
+        };
         var abort = typeof AbortController === 'function' ? new AbortController() : null;
-        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 15000);
-        fetch(booking.endpoint, {
+        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 10000);
+        fetch(endpoint + '/bookings', {
             method: 'POST',
             signal: abort ? abort.signal : undefined,
             headers: { 'Content-Type': 'application/json' },
@@ -580,23 +674,31 @@
                 start: r.start.toISOString(),
                 end: r.end.toISOString(),
                 when: r.when,
-                visitorTimeZone: visitorZone
+                visitorTimeZone: visitorZone,
+                website: r.extra
             })
         }).then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            finish(r, false);
+            if (res.status === 201) return finish(r, 'booked');
+            return res.json().catch(function () { return {}; }).then(function (body) {
+                if (res.status === 409) return slotGone(r, 'Someone just booked that time. Please select another one.');
+                if (res.status === 400 && body.error === 'slot_unavailable') return slotGone(r, 'That time is no longer offered. Please select another one.');
+                if (res.status === 400 && fields[body.field]) return fieldError(fields[body.field]);
+                if (res.status === 422 && body.error === 'email_limit') {
+                    return say('This email address already has the most meetings we can hold for one visitor. To add or change one, write to ', config.contactEmail, 'mailto:' + config.contactEmail, '.');
+                }
+                if (res.status === 429) {
+                    return say('Too many requests came from your network just now. Try again in a few minutes, or ', 'send your request by email', mailLink(r), '.');
+                }
+                throw new Error('HTTP ' + res.status);
+            });
         }).catch(function () {
-            sendError.textContent = 'We could not send your request. ';
-            var link = document.createElement('a');
-            link.href = mailLink(r);
-            link.textContent = 'Send it by email instead';
-            sendError.appendChild(link);
-            sendError.appendChild(document.createTextNode('.'));
-            show(sendError, true);
+            // No answer, or an answer we cannot act on: go the mail way so nobody is stuck.
+            finish(r, 'mail-fallback');
+            window.location.href = mailLink(r);
         }).then(function () {
             window.clearTimeout(timer);
             button.disabled = false;
-            button.textContent = 'Request this time';
+            button.textContent = submitLabel;
         });
     });
 
@@ -631,11 +733,11 @@
             'DTSTAMP:' + stamp(new Date()),
             'DTSTART:' + stamp(r.start),
             'DTEND:' + stamp(r.end),
-            'SUMMARY:' + esc(booking.host.company + ' at ' + ev.name + ' (requested)'),
+            'SUMMARY:' + esc(booking.host.company + ' at ' + ev.name + (r.booked ? '' : ' (requested)')),
             'LOCATION:' + esc(r.place + ', ' + ev.city),
             'DESCRIPTION:' + esc('Meeting with ' + booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company +
-                '. Requested and waiting for a confirmation email. Contact: ' + config.contactEmail),
-            'STATUS:TENTATIVE',
+                (r.booked ? '. To change or cancel, write to ' : '. Requested and waiting for a confirmation email. Contact: ') + config.contactEmail),
+            'STATUS:' + (r.booked ? 'CONFIRMED' : 'TENTATIVE'),
             'END:VEVENT',
             'END:VCALENDAR',
             ''
@@ -659,5 +761,14 @@
         if (start()) byId('ces-time-title').focus({ preventScroll: true });
     });
 
-    start();
+    if (!useEndpoint) {
+        start();
+        return;
+    }
+    // With a booking server: learn which times are booked before any time is offered.
+    var loadingNote = window.setTimeout(function () { go('loading'); }, 400);
+    loadTaken().then(function () {
+        window.clearTimeout(loadingNote);
+        start();
+    });
 })();
