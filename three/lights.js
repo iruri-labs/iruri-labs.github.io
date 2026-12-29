@@ -1,23 +1,6 @@
 import * as THREE from "three";
 
-export function setupLights(scene, universe = false) {
-  if (universe) {
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    scene.add(new THREE.HemisphereLight(0x58a6ff, 0x050505, 0.75));
-    const cyan = new THREE.DirectionalLight(0x00f3ff, 3.2);
-    cyan.position.set(6, 7, 6);
-    scene.add(cyan);
-    const violet = new THREE.DirectionalLight(0x7000ff, 1.3);
-    violet.position.set(-6, 3, -4);
-    scene.add(violet);
-    const left = new THREE.PointLight(0x7000ff, 9.8, 60);
-    left.position.set(-4.5, 0.8, 3);
-    scene.add(left);
-    const right = new THREE.PointLight(0x00f3ff, 8.4, 60);
-    right.position.set(4.5, -0.8, 3);
-    scene.add(right);
-    return;
-  }
+export function setupLights(scene) {
   scene.add(new THREE.HemisphereLight(0xdae8ff, 0x111a30, 1.2));
   const key = new THREE.DirectionalLight(0xf0f5ff, 2.6);
   key.position.set(-3, 6, 7);

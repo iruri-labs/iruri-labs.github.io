@@ -1,0 +1,285 @@
+/*
+ * Shared by the home page and /ces: colour and type tokens, buttons, header, footer.
+ * Near-black and paper-white surfaces, a book serif for headlines, Inter for the rest.
+ * Colour comes from photographs and product captures, not from the chrome.
+ */
+:root {
+  --bg: #080808;
+  --surface: #101011;
+  --raised: #19191b;
+  --text: #fafafa;
+  --text-2: rgba(250, 250, 250, 0.72);
+  --text-3: rgba(250, 250, 250, 0.54);
+  --line: rgba(250, 250, 250, 0.12);
+
+  --paper: #fafafa;
+  --paper-card: #ffffff;
+  --paper-raised: #f1f1ef;
+  --ink: #0b0b0c;
+  --ink-2: #4a4a50;
+  --ink-3: #6c6c73;
+  --ink-line: rgba(11, 11, 12, 0.12);
+
+  --serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-x: max(clamp(20px, 4.2vw, 60px), calc((100vw - 1320px) / 2));
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 500 16px/1 var(--sans);
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    border-color 160ms var(--ease),
+    color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.btn--sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.btn--solid {
+  background: var(--text);
+  color: var(--ink);
+}
+.btn--solid:hover {
+  background: #e4e4e2;
+}
+.btn--line {
+  border-color: rgba(250, 250, 250, 0.34);
+  color: var(--text);
+}
+.btn--line:hover {
+  border-color: var(--text);
+  background: rgba(250, 250, 250, 0.08);
+}
+.btn--ink {
+  background: var(--ink);
+  color: #ffffff;
+}
+.btn--ink:hover {
+  background: #2a2a2e;
+}
+.btn--ink-line {
+  border-color: rgba(11, 11, 12, 0.28);
+  background: var(--paper-card);
+  color: var(--ink);
+}
+.btn--ink-line:hover {
+  border-color: var(--ink);
+}
+
+/* ---------- Header ---------- */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 72px;
+  padding: 0 var(--page-x);
+  font-family: var(--sans);
+  transition:
+    transform 300ms var(--ease),
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.site-nav.hidden {
+  transform: translateY(-100%);
+}
+.site-nav.is-stuck {
+  border-bottom-color: var(--line);
+  background: rgba(8, 8, 8, 0.92);
+}
+.site-nav__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.site-nav__logo img {
+  width: 32px;
+  height: 32px;
+}
+.site-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.site-nav__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-2);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 160ms var(--ease);
+}
+.site-nav__links a:hover,
+.site-nav__links a[aria-current="page"] {
+  color: var(--text);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  position: relative;
+  z-index: 6;
+  padding: 64px var(--page-x) 48px;
+  background: #000000;
+  color: var(--text);
+  font-family: var(--sans);
+}
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.site-footer__top {
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(250, 250, 250, 0.2);
+}
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.site-footer__logo img {
+  width: 40px;
+  height: 40px;
+}
+.site-footer__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px 80px;
+  margin-top: 40px;
+}
+.site-footer__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 20px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.site-footer__name small {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+.site-footer__facts {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 24px;
+}
+.site-footer__facts dt {
+  color: var(--text-3);
+}
+.site-footer__facts dd {
+  margin: 0;
+  color: rgba(250, 250, 250, 0.9);
+  font-variant-numeric: tabular-nums;
+}
+.site-footer__facts a:hover,
+.site-footer__menu a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-footer__menus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-content: start;
+}
+.site-footer__menu h2 {
+  margin: 0 0 12px;
+  color: var(--text-3);
+  font: 500 14px/24px var(--sans);
+  letter-spacing: 0;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.site-footer__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer__menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+}
+.site-footer a:focus-visible,
+.site-nav a:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.on-paper .btn:focus-visible {
+  outline-color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .site-nav {
+    gap: 12px;
+    height: 64px;
+  }
+  .site-nav__links {
+    display: none;
+  }
+  .site-footer {
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  .site-footer__top {
+    padding-bottom: 24px;
+  }
+  .site-footer__body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-top: 28px;
+  }
+  .site-footer__menus {
+    padding-top: 24px;
+    border-top: 1px solid rgba(250, 250, 250, 0.15);
+  }
+}

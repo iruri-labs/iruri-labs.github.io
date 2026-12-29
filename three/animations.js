@@ -10,16 +10,11 @@ export function animate(
   const about = document.querySelector("#about");
   const hero = document.querySelector("#hero");
   const entries = [
-    { element: intro, world: worlds.intro, isSpace: true, isIntro: true },
-    ...Array.from(document.querySelectorAll(".space-section"), (element) => ({
-      element,
-      world: worlds.universe,
-      isSpace: true,
-    })),
+    { element: intro, world: worlds.intro, isIntro: true },
     ...Array.from(document.querySelectorAll("[data-model]"), (element) => ({
       element,
+      model: element.dataset.model,
       world: worlds[element.dataset.model],
-      isSpace: false,
     })),
   ];
   const pointer = { x: 0, y: 0 },
@@ -31,13 +26,17 @@ export function animate(
     dirty = true,
     disposed = false;
   let w = window.innerWidth,
-    h = window.innerHeight;
-  const clockStep = 1000 / 45;
+    h = window.innerHeight,
+    scrollRange = 1;
+  // Layout is read once per changed frame, never once per exhibit.
   const measure = () => {
     for (const entry of entries)
       entry.rect = entry.element.getBoundingClientRect();
+    scrollRange = Math.max(1, document.documentElement.scrollHeight - h);
     dirty = true;
   };
+  const isVisible = ({ rect }) =>
+    rect.bottom > 0 && rect.top < h && rect.width > 0 && rect.height > 0;
   const scroll = () => {
     dirty = true;
   };
@@ -83,22 +82,17 @@ export function animate(
   function tick(now) {
     if (disposed || document.hidden) return;
     frame = requestAnimationFrame(tick);
-    const introVisible = intro.getBoundingClientRect().bottom > 0;
-    if (!introVisible && now - last < clockStep) return;
+    // Every display frame is drawn: skipping frames to cap the rate made a 60 Hz
+    // screen fall to 30 fps, and the exhibits drift against the page while scrolling.
     const delta = Math.min((now - last) / 1000, 0.06);
     last = now;
     const paused = isPaused();
     if (paused && !dirty) return;
     if (!paused) time += delta;
+    const wasDirty = dirty;
     if (dirty) measure();
-    const visible = entries.filter(
-      (e) =>
-        e.rect.bottom > 0 &&
-        e.rect.top < h &&
-        e.rect.width > 0 &&
-        e.rect.height > 0,
-    );
-    if (!visible.length && !dirty) return;
+    const anyVisible = entries.some(isVisible);
+    if (!anyVisible && !wasDirty) return;
     renderer.setScissorTest(false);
     renderer.setClearColor(0x000000, 0);
     renderer.clear(true, true, true);
@@ -114,28 +108,19 @@ export function animate(
       pointerResponse,
     );
 
-    const introLight =
-      window.scrollY >
-      (hero.offsetTop +
-        hero.offsetHeight / 2 +
-        about.offsetTop +
-        about.offsetHeight / 2) /
-        2;
-    for (const entry of visible) {
-      const { rect, world, isSpace, isIntro } = entry;
-      const section = isIntro
-        ? introLight
-          ? about
-          : hero
-        : entry.element.closest("section");
-      const sectionRect = section.getBoundingClientRect();
+    // main.js decides when the opening turns light; the scene follows the same class.
+    const introLight = intro.classList.contains("light-mode");
+    const spaceProgress = window.scrollY / scrollRange;
+    const pixelRatio = renderer.getPixelRatio();
+    for (const entry of entries) {
+      if (!isVisible(entry)) continue;
+      const { rect, world, isIntro } = entry;
+      const isSpace = isIntro; // the opening fills the window; exhibits fill their stage
       const progress = THREE.MathUtils.clamp(
         (h * 0.85 - rect.top) / (h * 0.8),
         0,
         1,
       );
-      const spaceProgress =
-        window.scrollY / Math.max(1, document.documentElement.scrollHeight - h);
       const rectWidth = isSpace ? w : rect.width,
         rectHeight = isSpace ? h : rect.height;
       const left = isSpace ? 0 : rect.left,
@@ -154,6 +139,7 @@ export function animate(
       world.camera.aspect = rectWidth / rectHeight;
       if (isIntro) {
         const light = introLight;
+        const sectionRect = (light ? about : hero).getBoundingClientRect();
         world.camera.updateProjectionMatrix();
         world.update({
           time,
@@ -174,35 +160,22 @@ export function animate(
         continue;
       }
       // Narrow viewports need extra distance so no detail is cropped.
-      if (!isSpace) {
-        const fit = Math.max(1, 0.87 / world.camera.aspect);
-        if (entry.element.dataset.model === "pipeline")
-          world.camera.position.set(6.8, 4.85, 8.5).multiplyScalar(fit);
-        else
-          world.camera.position.set(
-            0,
-            0,
-            (entry.element.dataset.model === "graph" ? 8.7 : 8.1) * fit,
-          );
-      } else {
-        const travel = THREE.MathUtils.clamp(
-          -sectionRect.top / sectionRect.height,
-          0,
-          1,
-        );
+      const fit = Math.max(1, 0.87 / world.camera.aspect);
+      if (entry.model === "pipeline")
+        world.camera.position.set(6.8, 4.85, 8.5).multiplyScalar(fit);
+      else
         world.camera.position.set(
-          0.2 * travel,
-          0.25 * travel,
-          5.4 - 0.7 * travel,
+          0,
+          0,
+          (entry.model === "graph" ? 8.7 : 8.1) * fit,
         );
-        renderer.toneMappingExposure = 1.55;
-      }
       world.camera.updateProjectionMatrix();
       world.camera.lookAt(0, 0, 0);
       world.model.update(
         time,
-        isSpace ? spaceProgress : paused ? 0.58 : progress,
+        paused ? 0.58 : progress,
         smoothPointer,
+        rectHeight * pixelRatio,
       );
       renderer.render(world.scene, world.camera);
       renderer.toneMappingExposure = 1.1;

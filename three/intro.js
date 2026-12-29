@@ -68,11 +68,18 @@ export function createIntroWorld() {
 
   const particleMaterial = new THREE.PointsMaterial({
     size: 0.02,
-    color: 0x00f3ff,
+    color: 0xc4d0d4,
     transparent: true,
     opacity: 0.8,
     blending: THREE.AdditiveBlending,
   });
+  // A point that drifts right past the camera would otherwise draw as a large square.
+  particleMaterial.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <logdepthbuf_vertex>",
+      "gl_PointSize = min(gl_PointSize, scale * 0.011);\n#include <logdepthbuf_vertex>",
+    );
+  };
 
   const particles = new THREE.Points(particleGeometry, particleMaterial);
   scene.add(particles);
@@ -109,9 +116,9 @@ export function createIntroWorld() {
   const desiredLookAt = new THREE.Vector3(0, 0, 0);
   const smoothLookAt = new THREE.Vector3(0, 0, 0);
   const darkFog = new THREE.Color(0x050505);
-  const lightFog = new THREE.Color(0xe9eef2);
-  const darkClear = new THREE.Color(0x050505);
-  const lightClear = new THREE.Color(0xf2f4f7);
+  const lightFog = new THREE.Color(0xf1f1ef);
+  const darkClear = new THREE.Color(0x080808);
+  const lightClear = new THREE.Color(0xfafafa);
   const tmpColor = new THREE.Color();
   const env = { mix: 0 };
   const lightScenes = new Set([
@@ -150,9 +157,11 @@ export function createIntroWorld() {
 
   let activeScene = "intro";
   let renderer;
-  const updateEnvironment = () => {
+  let lastTime = 0;
+  const updateEnvironment = (dt) => {
     const wantsLight = lightScenes.has(activeScene);
-    env.mix = lerp(env.mix, wantsLight ? 1 : 0, 0.06);
+    // Reaches 95% in about a third of a second at any refresh rate.
+    env.mix = lerp(env.mix, wantsLight ? 1 : 0, 1 - Math.exp(-9 * dt));
 
     tmpColor.copy(darkFog).lerp(lightFog, env.mix);
     if (scene.fog) {
@@ -228,7 +237,8 @@ export function createIntroWorld() {
       renderer = targetRenderer;
       activeScene = light ? "about" : "intro";
       if (paused) env.mix = light ? 1 : 0;
-      updateEnvironment();
+      updateEnvironment(Math.min(Math.max(elapsedTime - lastTime, 0), 0.1));
+      lastTime = elapsedTime;
       const mouseX = pointer.x;
       const mouseY = pointer.y;
       // 1. Core Animation (Idle)

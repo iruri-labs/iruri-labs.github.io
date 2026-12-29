@@ -35,10 +35,15 @@
         if (key === 'email-link') {
             el.href = 'mailto:' + config.contactEmail;
             el.textContent = config.contactEmail;
+        } else if (key === 'email-href') {
+            el.href = 'mailto:' + config.contactEmail; // keeps its own label
         } else if (values[key] !== undefined) {
             el.textContent = values[key];
         }
     });
+
+    var year = document.getElementById('copyright-year');
+    if (year) year.textContent = String(new Date().getFullYear());
 
     // /ces: the header is see-through over the hero picture and solid once the page moves.
     (function nav() {
@@ -51,56 +56,64 @@
 
     var promoOn = Date.now() < new Date(config.promo.hideFrom).getTime();
 
-    /* ---------- Home: link that stays once the header and the CES section scroll away ---------- */
-    (function chip() {
-        var link = document.getElementById('ces-chip');
-        var band = document.getElementById('ces');
-        if (!link || !band || !promoOn) return;
-        var actions = band.querySelector('.ces-band__actions');
-        var queued = false;
-        // Show it once the header has hidden (main.js: past 50px) unless the section's
-        // own buttons are fully on screen.
+    /* ---------- Home: the small card that stays in the corner ---------- */
+    var chip = function () {
+        var card = document.getElementById('ces-chip');
+        if (!card || !promoOn) return;
+        var root = document.documentElement;
+        var key = config.promo.storageKey + '-corner-hidden';
+        var dismissed = false;
+        try {
+            dismissed = sessionStorage.getItem(key) === '1';
+        } catch (e) { /* no storage: it comes back on the next page load */ }
+        // It gives way to the first-visit card, which opens in the same corner.
         var update = function () {
-            queued = false;
-            var r = actions.getBoundingClientRect();
-            var buttonsInView = r.top >= 0 && r.bottom <= window.innerHeight;
-            link.hidden = window.scrollY <= 50 || buttonsInView || document.documentElement.classList.contains('ces-card-open');
+            card.hidden = dismissed || ['ces-card-pending', 'ces-card-open', 'ces-modal-open'].some(function (c) {
+                return root.classList.contains(c);
+            });
         };
         document.addEventListener('ces-promo-change', update);
-        window.addEventListener('scroll', function () {
-            if (queued) return;
-            queued = true;
-            window.requestAnimationFrame(update);
-        }, { passive: true });
-        window.addEventListener('resize', update);
+        card.querySelector('[data-ces-chip-close]').addEventListener('click', function () {
+            dismissed = true;
+            try {
+                sessionStorage.setItem(key, '1');
+            } catch (e) { /* see above */ }
+            update();
+        });
         update();
-    })();
+    };
 
-    /* ---------- Home: first-visit notice (corner card, or a modal if the settings say so) ---------- */
+    /* ---------- Home: the CES card in the corner (or a modal if the settings say so) ---------- */
     (function promo() {
         var dialog = document.getElementById('ces-modal');
         if (!dialog || typeof dialog.showModal !== 'function' || !promoOn) return;
 
-        var key = config.promo.storageKey;
-        try {
-            if (localStorage.getItem(key)) return;
-        } catch (e) {
-            return; // no storage: we could not keep it to one showing, so skip it
-        }
-
         var asModal = config.promo.style === 'modal';
+        var key = config.promo.storageKey;
+        // The card opens on every visit and stays until it is closed. A modal covers the
+        // page, so that one is shown once per browser.
+        if (asModal) {
+            try {
+                if (localStorage.getItem(key)) return;
+            } catch (e) {
+                return; // no storage: we could not keep it to one showing, so skip it
+            }
+        }
         var root = document.documentElement;
         var changed = function () { document.dispatchEvent(new Event('ces-promo-change')); };
 
         var open = function () {
-            try {
-                localStorage.setItem(key, new Date().toISOString());
-            } catch (e) {
-                return;
-            }
+            root.classList.remove('ces-card-pending');
             if (asModal) {
+                try {
+                    localStorage.setItem(key, new Date().toISOString());
+                } catch (e) {
+                    changed();
+                    return;
+                }
                 root.classList.add('ces-modal-open');
                 dialog.showModal();
+                changed();
                 return;
             }
             // The card does not take the page over: no backdrop, no focus move, the page scrolls.
@@ -111,19 +124,20 @@
             changed();
         };
 
-        // Where the full card would lie over the hero's headline or text (narrower or
-        // shorter windows), use the short form that fits inside the CES section instead.
+        // Where the full card would lie over the hero's headline, text or buttons (narrower
+        // or shorter windows), use the short form instead.
         var fit = function () {
             if (asModal || !dialog.open) return;
             dialog.classList.remove('ces-modal--compact');
             if (window.matchMedia('(max-width: 1023px)').matches) return; // sheet form
             var c = dialog.getBoundingClientRect();
-            var covers = Array.prototype.some.call(document.querySelectorAll('#hero .content h1, #hero .content p'), function (el) {
+            var covers = Array.prototype.some.call(document.querySelectorAll('#hero .content h1, #hero .content p, #hero .hero-actions'), function (el) {
                 var r = el.getBoundingClientRect();
                 return r.right > c.left && r.left < c.right && r.bottom > c.top - 16 && r.top < c.bottom;
             });
             dialog.classList.toggle('ces-modal--compact', covers);
         };
+        var pastFirstScreen = function () { return window.scrollY > window.innerHeight * 0.5; };
         window.addEventListener('resize', fit);
 
         var close = function () {
@@ -133,14 +147,14 @@
             root.classList.remove('ces-modal-open', 'ces-card-open');
             changed();
             if (!hadFocus) return;
-            // Hand keyboard focus to a CES link that is on screen: the header item, the
-            // section's button, or the floating link once the header has scrolled away.
+            // Hand keyboard focus to a CES link that is on screen: the header item, or the
+            // corner card that takes this one's place.
             var onScreen = function (el) {
                 if (!el || el.hidden) return false;
                 var r = el.getBoundingClientRect();
                 return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
             };
-            var next = [document.querySelector('.links a.nav-ces'), document.querySelector('.ces-band__actions a'), document.getElementById('ces-chip')].filter(onScreen)[0];
+            var next = [document.querySelector('.nav-ces'), document.querySelector('#ces-chip a')].filter(onScreen)[0];
             if (next) next.focus();
         };
 
@@ -155,6 +169,21 @@
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape' && dialog.open && !e.defaultPrevented) close();
             });
+            // Where the card is a sheet across the bottom (phones, narrow windows) it gets out
+            // of the reader's way past the first screen and the small corner card takes over.
+            // On a wide window it stays in its corner until it is closed.
+            var queued = false;
+            window.addEventListener('scroll', function () {
+                if (queued || !dialog.open) return;
+                queued = true;
+                window.requestAnimationFrame(function () {
+                    queued = false;
+                    if (!dialog.open) return;
+                    if (pastFirstScreen() && window.matchMedia('(max-width: 1023px)').matches) close();
+                    else fit();
+                });
+            }, { passive: true });
+            root.classList.add('ces-card-pending');
             window.setTimeout(open, 600);
             return;
         }
@@ -188,8 +217,11 @@
             }
         });
 
+        root.classList.add('ces-card-pending');
         window.setTimeout(open, 600);
     })();
+
+    chip();
 
     /* ---------- /ces: booking ---------- */
     var mainEl = document.getElementById('ces-cal-main');
@@ -254,8 +286,39 @@
         return;
     }
 
-    var useEndpoint = /^https:\/\//.test(booking.endpoint || '');
+    // 2. The booking service in _backend/: it holds the times that are taken, books the
+    //    meeting and sends the emails. 3. Without it, the visitor's mail app opens.
+    var api = /^https?:\/\//.test(booking.api || '') ? booking.api.replace(/\/+$/, '') : '';
     var stepMs = booking.durationMinutes * 60000;
+
+    // Times someone else already holds, by ISO start time. Empty until the service answers.
+    var taken = {};
+    var takenAt = 0;
+    var call = function (path, options) {
+        var abort = typeof AbortController === 'function' ? new AbortController() : null;
+        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 12000);
+        var o = Object.assign({ cache: 'no-store', signal: abort ? abort.signal : undefined }, options);
+        return fetch(api + path, o).then(function (res) {
+            return res.json().then(function (data) { return { status: res.status, data: data || {} }; });
+        }).then(function (out) {
+            window.clearTimeout(timer);
+            return out;
+        }, function (err) {
+            window.clearTimeout(timer);
+            throw err;
+        });
+    };
+    // Always settles: if the service cannot be reached every time is shown, and the
+    // booking itself still refuses a time that is gone.
+    var loadTaken = function () {
+        if (!api) return Promise.resolve();
+        return call('/slots').then(function (out) {
+            if (!out.data.ok) return;
+            taken = {};
+            out.data.taken.forEach(function (iso) { taken[iso] = true; });
+            takenAt = Date.now();
+        }).catch(function () { /* see above */ });
+    };
 
     var fmt = function (options, zone) {
         var o = Object.assign({}, options);
@@ -306,17 +369,21 @@
 
     var openSlots = function (day) {
         var now = Date.now();
-        return day.slots.filter(function (s) { return s.start.getTime() > now; });
+        return day.slots.filter(function (s) { return s.start.getTime() > now && !taken[s.start.toISOString()]; });
     };
 
     state = { day: null, slot: null, lastSlotButton: null, request: null };
+    var interactive = false;
     var live = byId('ces-live');
-    steps = { time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), closed: byId('ces-step-closed') };
+    steps = { wait: byId('ces-step-wait'), time: byId('ces-step-time'), details: byId('ces-step-details'), done: byId('ces-step-done'), cancel: byId('ces-step-cancel'), closed: byId('ces-step-closed') };
 
     var go = function (name, focusEl, message) {
         Object.keys(steps).forEach(function (k) { show(steps[k], k === name); });
         if (message) live.textContent = message;
         if (focusEl) focusEl.focus({ preventScroll: true });
+        // The first drawing can come after the browser has put a reloaded page back where
+        // the visitor was reading. It must not pull them up to the booking card.
+        if (!interactive) return;
         // Bring the new step into view: the whole card on wide screens, the step itself
         // when the host panel is stacked above it.
         var stacked = window.matchMedia('(max-width: 860px)').matches;
@@ -415,19 +482,40 @@
         byId('ces-picked-local').textContent = sameClock ? '' : slotLocalLabel(slot);
     };
 
-    start = function () {
-        state.day = days.filter(function (d) { return openSlots(d).length; })[0] || null;
+    var timeAlert = byId('ces-time-alert');
+    // Draws the days and times. False when no time is left at all.
+    var draw = function () {
+        // Keep the day the visitor was looking at if it still has a time.
+        var keep = state.day && openSlots(state.day).length ? state.day : null;
+        state.day = keep || days.filter(function (d) { return openSlots(d).length; })[0] || null;
+        if (!state.day) return false;
+        renderDays();
+        renderSlots();
+        return true;
+    };
+    start = function (message) {
         state.slot = null;
         setPicked(null);
-        if (!state.day) {
+        timeAlert.textContent = message || '';
+        show(timeAlert, !!message);
+        if (!draw()) {
             go('closed');
             return false;
         }
-        renderDays();
-        renderSlots();
         go('time');
         return true;
     };
+
+    // A page left open, or one the visitor comes back to, shows what is open now.
+    // It redraws in place: the page does not scroll and the step does not change.
+    var refresh = function () {
+        if (!api || steps.time.hidden || Date.now() - takenAt < 30000) return;
+        loadTaken().then(function () {
+            if (!steps.time.hidden && !draw()) go('closed');
+        });
+    };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    window.addEventListener('focus', refresh);
 
     /* Step 2 */
     var form = byId('ces-form');
@@ -437,12 +525,17 @@
     };
     var sendError = byId('ces-send-error');
 
-    byId('ces-form-note').textContent = useEndpoint ? '' : 'This opens your email app with the request filled in.';
+    var submitLabel = api ? 'Book this time' : 'Request this time';
+    byId('ces-submit').textContent = submitLabel;
+    byId('ces-form-note').textContent = api
+        ? 'You will get a confirmation email with a calendar invitation.'
+        : 'This opens your email app with the request filled in.';
+    byId('ces-restart').textContent = api ? 'Book another time' : 'Request another time';
 
     // A page left open during the show can still list a time that has passed.
     var stillOpen = function (slot) {
         if (slot.start.getTime() > Date.now()) return true;
-        if (start()) {
+        if (start('That time has passed. Select another time.')) {
             byId('ces-time-title').focus({ preventScroll: true });
             live.textContent = 'That time has passed. Select another time.';
         }
@@ -455,6 +548,7 @@
         state.lastSlotButton = button;
         setPicked(slot);
         show(sendError, false);
+        show(timeAlert, false);
         go('details', byId('ces-name'), 'Selected ' + slotLabel(slot) + '. Enter your details.');
     }
 
@@ -464,6 +558,7 @@
         renderDays();
         renderSlots();
         go('time', byId('ces-time-title'), 'Select a time.');
+        refresh();
     });
 
     var checkField = function (f) {
@@ -495,6 +590,7 @@
             email: text('email'),
             note: text('note'),
             place: ours ? place : 'Your booth',
+            ours: ours,
             start: state.slot.start,
             end: state.slot.end,
             when: slotLabel(state.slot),
@@ -524,15 +620,21 @@
             '&body=' + encodeURIComponent(lines.join('\r\n'));
     };
 
-    var finish = function (r, viaMail) {
+    // how: 'mail' (the visitor's mail app carries the request) or 'booked' (the service
+    // took the time; `mailed` says whether the confirmation email went out).
+    var finish = function (r, how, mailed) {
         state.request = r;
+        var viaMail = how === 'mail';
         var title = byId('ces-done-title');
         if (viaMail) {
             title.textContent = 'Send the email to finish your request';
             byId('ces-done-text').textContent = 'Your email app should now be open with everything filled in. Press send, and we will email you a confirmation.';
+        } else if (mailed) {
+            title.textContent = 'Your meeting is booked';
+            byId('ces-done-text').textContent = 'We sent a confirmation with a calendar invitation to ' + r.email + '. To cancel or pick another time, use the link in that email.';
         } else {
-            title.textContent = 'Request sent';
-            byId('ces-done-text').textContent = 'We will email you a confirmation at ' + r.email + '.';
+            title.textContent = 'Your meeting is booked';
+            byId('ces-done-text').textContent = 'The confirmation email to ' + r.email + ' did not go out, so add the meeting to your calendar below. To change it, write to ' + config.contactEmail + '.';
         }
         byId('ces-done-when').textContent = r.when + (r.whenLocal ? ' (' + r.whenLocal + ')' : '');
         byId('ces-done-where').textContent = r.place;
@@ -555,48 +657,77 @@
         var r = buildRequest();
         show(sendError, false);
 
-        if (!useEndpoint) {
-            finish(r, true);
+        if (!api) {
+            finish(r, 'mail');
             window.location.href = mailLink(r);
             return;
         }
 
         var button = byId('ces-submit');
         button.disabled = true;
-        button.textContent = 'Sending…';
-        var abort = typeof AbortController === 'function' ? new AbortController() : null;
-        var timer = window.setTimeout(function () { if (abort) abort.abort(); }, 15000);
-        fetch(booking.endpoint, {
+        button.textContent = 'Booking…';
+        var problem = function (text, withMail) {
+            sendError.textContent = text;
+            if (withMail) {
+                var link = document.createElement('a');
+                link.href = mailLink(r);
+                link.textContent = 'Send it by email instead';
+                sendError.appendChild(document.createTextNode(' '));
+                sendError.appendChild(link);
+                sendError.appendChild(document.createTextNode('.'));
+            }
+            show(sendError, true);
+        };
+        call('/book', {
             method: 'POST',
-            signal: abort ? abort.signal : undefined,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                source: 'ces-2027',
+                start: r.start.toISOString(),
                 name: r.name,
                 company: r.company,
                 email: r.email,
                 note: r.note,
-                place: r.place,
-                start: r.start.toISOString(),
-                end: r.end.toISOString(),
-                when: r.when,
+                place: r.ours ? 'ours' : 'yours',
                 visitorTimeZone: visitorZone
             })
-        }).then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            finish(r, false);
+        }).then(function (out) {
+            var d = out.data;
+            if (out.status === 200 && d.ok) {
+                taken[r.start.toISOString()] = true;
+                r.uid = d.uid;
+                r.confirmed = true;
+                finish(r, 'booked', d.mailed !== false);
+                return;
+            }
+            if (d.error === 'taken' || d.error === 'past' || d.error === 'slot') {
+                // Someone else got there first (or the schedule changed). What the visitor
+                // typed stays in the form.
+                taken[r.start.toISOString()] = true;
+                var gone = d.error === 'past' ? 'That time has passed. Select another time.' : 'That time was just taken. Select another time.';
+                return loadTaken().then(function () {
+                    if (start(gone)) byId('ces-time-title').focus({ preventScroll: true });
+                    live.textContent = gone;
+                });
+            }
+            if (d.error === 'limit') {
+                problem('This email address already has ' + d.max + ' meetings booked. To add another, write to ' + config.contactEmail + '.');
+            } else if (d.error === 'rate') {
+                problem('Too many bookings came from this network in the last hour. Try again later.', true);
+            } else if (d.error === 'invalid' && fields[d.field]) {
+                // The service is stricter than the check in the page (plain-ASCII addresses only).
+                var f = fields[d.field];
+                show(f.error, true);
+                f.input.setAttribute('aria-invalid', 'true');
+                f.input.setAttribute('aria-describedby', f.error.id);
+                f.input.focus();
+            } else {
+                problem('We could not book this time.', true);
+            }
         }).catch(function () {
-            sendError.textContent = 'We could not send your request. ';
-            var link = document.createElement('a');
-            link.href = mailLink(r);
-            link.textContent = 'Send it by email instead';
-            sendError.appendChild(link);
-            sendError.appendChild(document.createTextNode('.'));
-            show(sendError, true);
+            problem('We could not reach the booking service.', true);
         }).then(function () {
-            window.clearTimeout(timer);
             button.disabled = false;
-            button.textContent = 'Request this time';
+            button.textContent = submitLabel;
         });
     });
 
@@ -627,15 +758,15 @@
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
             'BEGIN:VEVENT',
-            'UID:ces-' + stamp(r.start) + '-' + Math.random().toString(36).slice(2, 10) + '@' + domain,
+            'UID:' + (r.uid || 'ces-' + stamp(r.start) + '-' + Math.random().toString(36).slice(2, 10) + '@' + domain),
             'DTSTAMP:' + stamp(new Date()),
             'DTSTART:' + stamp(r.start),
             'DTEND:' + stamp(r.end),
-            'SUMMARY:' + esc(booking.host.company + ' at ' + ev.name + ' (requested)'),
+            'SUMMARY:' + esc(booking.host.company + ' at ' + ev.name + (r.confirmed ? '' : ' (requested)')),
             'LOCATION:' + esc(r.place + ', ' + ev.city),
-            'DESCRIPTION:' + esc('Meeting with ' + booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company +
-                '. Requested and waiting for a confirmation email. Contact: ' + config.contactEmail),
-            'STATUS:TENTATIVE',
+            'DESCRIPTION:' + esc('Meeting with ' + booking.host.name + ', ' + booking.host.title + ', ' + booking.host.company + '. ' +
+                (r.confirmed ? '' : 'Requested and waiting for a confirmation email. ') + 'Contact: ' + config.contactEmail),
+            'STATUS:' + (r.confirmed ? 'CONFIRMED' : 'TENTATIVE'),
             'END:VEVENT',
             'END:VCALENDAR',
             ''
@@ -657,7 +788,89 @@
     byId('ces-restart').addEventListener('click', function () {
         state.request = null;
         if (start()) byId('ces-time-title').focus({ preventScroll: true });
+        refresh();
     });
 
-    start();
+    /* Cancelling: the link in the confirmation email is /ces/?cancel=<reference>#book */
+    var cancelRef = '';
+    try {
+        cancelRef = new URLSearchParams(window.location.search).get('cancel') || '';
+        // Keep the reference out of the address bar and out of anything the page links to.
+        if (cancelRef) window.history.replaceState(null, '', window.location.pathname + '#book');
+    } catch (e) { /* older browsers */ }
+
+    var cancelView = function (view, info) {
+        var title = byId('ces-cancel-title');
+        var text = byId('ces-cancel-text');
+        var summary = byId('ces-cancel-summary');
+        var yes = byId('ces-cancel-yes');
+        var other = byId('ces-cancel-other');
+        show(summary, view === 'ask');
+        show(yes, view === 'ask');
+        show(byId('ces-cancel-error'), false);
+        if (view === 'ask') {
+            title.textContent = 'Cancel this meeting?';
+            text.textContent = 'The time opens up for someone else, and we email you a confirmation.';
+            byId('ces-cancel-when').textContent = slotLabel(info) + (sameClock ? '' : ' (' + slotLocalLabel(info) + ')');
+            byId('ces-cancel-where').textContent = info.place;
+            other.textContent = 'Keep the meeting';
+        } else if (view === 'done') {
+            title.textContent = 'Your meeting is cancelled';
+            text.textContent = 'The time is open again. You can pick another one whenever you like.';
+            other.textContent = 'Pick another time';
+        } else {
+            title.textContent = view === 'past' ? 'This meeting has already started' : 'This link no longer works';
+            text.textContent = view === 'past'
+                ? 'It can no longer be cancelled here. Write to ' + config.contactEmail + ' if something changed.'
+                : 'The meeting may already be cancelled. If not, write to ' + config.contactEmail + '.';
+            other.textContent = 'See open times';
+        }
+        go('cancel', title, title.textContent);
+    };
+
+    byId('ces-cancel-other').addEventListener('click', function () {
+        if (start()) byId('ces-time-title').focus({ preventScroll: true });
+    });
+    byId('ces-cancel-yes').addEventListener('click', function () {
+        var yes = this;
+        var error = byId('ces-cancel-error');
+        yes.disabled = true;
+        show(error, false);
+        call('/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: cancelRef }) }).then(function (out) {
+            if (out.data.ok) return loadTaken().then(function () { cancelView('done'); });
+            cancelView(out.data.error === 'past' ? 'past' : 'gone');
+        }).catch(function () {
+            error.textContent = 'We could not reach the booking service. Try again, or write to ' + config.contactEmail + '.';
+            show(error, true);
+        }).then(function () { yes.disabled = false; });
+    });
+
+    /* Start */
+    if (!api) {
+        start();
+        interactive = true;
+        return;
+    }
+    go('wait');
+    var ready = loadTaken();
+    if (!cancelRef) {
+        ready.then(function () {
+            start();
+            interactive = true;
+        });
+        return;
+    }
+    Promise.all([call('/booking?ref=' + encodeURIComponent(cancelRef)).catch(function () { return null; }), ready]).then(function (both) {
+        var out = both[0];
+        interactive = true; // the visitor came for this step: bring it into view
+        if (!out) {
+            start('We could not reach the booking service to cancel your meeting. Try the link again in a moment.');
+        } else if (!out.data.ok) {
+            cancelView('gone');
+        } else if (out.data.past) {
+            cancelView('past');
+        } else {
+            cancelView('ask', { start: new Date(out.data.start), end: new Date(out.data.end), place: out.data.place });
+        }
+    });
 })();
