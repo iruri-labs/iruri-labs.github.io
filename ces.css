@@ -493,13 +493,6 @@ html.ces-modal-open {
     padding: 112px var(--page-x) 48px;
 }
 
-.ces-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px 10%;
-    align-items: end;
-}
-
 .ces-heading h2,
 .ces-section-title,
 .ces-contact h2 {
@@ -508,12 +501,6 @@ html.ces-modal-open {
     line-height: 1.06;
 }
 
-.ces-heading p {
-    max-width: 30rem;
-    color: var(--text-2);
-    font-size: 18px;
-    line-height: 28px;
-}
 
 .ces-product {
     display: grid;
@@ -1301,10 +1288,6 @@ html.ces-modal-open {
     .ces-products {
         padding-top: 80px;
         padding-bottom: 16px;
-    }
-
-    .ces-heading {
-        grid-template-columns: 1fr;
     }
 
     .ces-product,
