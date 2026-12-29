@@ -1,0 +1,159 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Iruri Labs CES meeting booking: one Lambda function behind a public function URL,
+  one DynamoDB table. Source: iruri-labs.github.io/_backend. Deployed by deploy.sh.
+
+Parameters:
+  Schedule:
+    Type: String
+    Description: Meeting days and hours from ces-config.js, as base64 JSON (deploy.sh fills it in).
+  MailFromName:
+    Type: String
+    Default: Iruri Labs
+  MailFromAddress:
+    Type: String
+    Description: Sender of the confirmation emails. Must be a verified SES identity in this region.
+  SesIdentity:
+    Type: String
+    Description: The verified SES identity that covers MailFromAddress (the address itself, or its domain).
+  SesConfigurationSet:
+    Type: String
+    Default: '*'
+    Description: Configuration set the identity sends through, if it has a default one.
+  HostNotify:
+    Type: String
+    Description: Where the team is told about bookings. Comma separated.
+  SiteUrl:
+    Type: String
+    Default: https://iruri-labs.com/ces/
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Description: Pages that may call the function URL from a browser.
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref AWS::StackName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}
+      RetentionInDays: 30
+
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: booking
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Scan
+                Resource: !GetAtt Table.Arn
+              - Effect: Allow
+                Action:
+                  - ses:SendEmail
+                  - ses:SendRawEmail
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${SesIdentity}
+                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SesConfigurationSet}
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Ref MailFromAddress
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Description: CES meeting booking for iruri-labs.com/ces
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Handler: index.handler
+      MemorySize: 256
+      Timeout: 15
+      # A ceiling on how hard the public URL can be driven.
+      ReservedConcurrentExecutions: 5
+      Role: !GetAtt Role.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref Table
+          SCHEDULE: !Ref Schedule
+          MAIL_FROM_NAME: !Ref MailFromName
+          MAIL_FROM_ADDRESS: !Ref MailFromAddress
+          HOST_NOTIFY: !Ref HostNotify
+          SITE_URL: !Ref SiteUrl
+          IP_SALT: !Select [2, !Split ['/', !Ref AWS::StackId]]
+      Code:
+        # Placeholder. deploy.sh uploads src/ right after the stack is in place.
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: 'deploying' });
+
+  Url:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      AuthType: NONE
+      Cors:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods:
+          - GET
+          - POST
+        AllowHeaders:
+          - content-type
+        MaxAge: 86400
+
+  # A public function URL needs both of these (AWS Lambda, since October 2025).
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  UrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  ApiUrl:
+    Description: Goes into booking.api in ces-config.js, without the trailing slash.
+    Value: !GetAtt Url.FunctionUrl

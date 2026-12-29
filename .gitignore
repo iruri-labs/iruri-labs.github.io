@@ -2,3 +2,6 @@
 .playwright-cli/
 output/
 node_modules/
+
+# Booking service settings (sender address, who is notified)
+_backend/.env
