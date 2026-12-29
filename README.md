@@ -63,7 +63,7 @@ Data: [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), und
 
 Content images are WebP at quality 90, sized to roughly twice their largest displayed width. Favicons and app icons stay PNG/ICO because browsers require those formats.
 
-The product captures in `assets/images/` are real. The photographs in `assets/ces/` are AI-generated illustrations of classrooms and paperwork, not pictures of customers or of the booth. The two Pulseguard pictures there (`ces-pulseguard*.webp`) are 3D concept renders from the product proposal deck, and the page says so under them.
+The product captures in `assets/images/` are real. The photographs in `assets/ces/` are AI-generated illustrations of classrooms and paperwork, not pictures of customers or of the booth. The two Pulseguard pictures there (`ces-pulseguard*.webp`) are 3D concept renders from the product proposal deck.
 
 ## Deployment
 

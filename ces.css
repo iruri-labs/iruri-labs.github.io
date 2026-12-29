@@ -718,14 +718,6 @@ html.ces-modal-open {
     width: 34%;
 }
 
-.ces-shot__note {
-    margin-top: 12px;
-    color: var(--text-3);
-    font-size: 13px;
-    line-height: 20px;
-    text-align: right;
-}
-
 /* Booking, on paper */
 .on-paper {
     background: var(--paper);
@@ -1346,12 +1338,6 @@ html.ces-modal-open {
     .ces-shot__capture--small,
     .ces-product--flip .ces-shot__capture--small {
         width: 34%;
-    }
-
-    /* The card hangs below the picture here; the note sits beside it, on the left. */
-    .ces-shot__note {
-        margin-right: 40%;
-        text-align: left;
     }
 
     .ces-stats {
